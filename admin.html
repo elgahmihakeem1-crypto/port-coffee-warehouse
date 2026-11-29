@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0F1E33">
+<title>Port Coffee · Warehouse Owner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0F1E33;--navy2:#172a45;--navy3:#22385a;--cream:#F5F2EC;--head:#E7E2D9;--gray:#8A847B;--ink:#1B1A17;--yellow:#FFC72C;--green:#16A34A;--red:#DC2626;--r:16px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--navy);color:var(--cream);font-family:Inter,system-ui,sans-serif;font-weight:700;-webkit-font-smoothing:antialiased;min-height:100vh}
+button{font-family:inherit;font-weight:800;cursor:pointer;border:0;border-radius:12px}
+.hide{display:none!important}
+.brand .name{font-family:"Playfair Display",Georgia,serif;font-weight:800;text-transform:uppercase;letter-spacing:.18em;font-size:24px;line-height:1}
+.brand .sub{font-size:12px;letter-spacing:.32em;color:var(--gray);margin-top:6px}
+#login{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px}
+.box{background:var(--navy2);border-radius:22px;padding:26px;width:min(420px,100%);display:flex;flex-direction:column;gap:12px}
+.box h1{font-size:24px;letter-spacing:.1em;text-align:center}
+.box p{color:var(--gray);text-align:center;font-size:15px}
+input.f,select.f{width:100%;font:700 18px Inter,sans-serif;padding:13px;border-radius:12px;border:2px solid var(--head);background:#fff;color:var(--ink)}
+.btn{font-size:17px;padding:14px 18px;background:var(--yellow);color:var(--navy)}
+.btn.navy{background:var(--navy);color:var(--cream)}
+.btn.ghost{background:var(--head);color:var(--ink)}
+.btn.red{background:var(--red);color:#fff}
+.btn.green{background:var(--green);color:#fff}
+.err{color:#ff6b6b;min-height:20px;font-size:15px;text-align:center}
+.shake{animation:shake .45s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}}
+header{display:flex;align-items:center;gap:16px;padding:16px 22px;border-bottom:1px solid var(--navy3);flex-wrap:wrap}
+nav{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+nav button{background:var(--navy3);color:var(--cream);font-size:16px;padding:11px 16px}
+nav button.on{background:var(--cream);color:var(--navy)}
+main{padding:20px 22px 40px}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.bar h2{font-size:22px;letter-spacing:.06em;margin-right:auto}
+.bar button{font-size:15px;padding:11px 14px}
+#days{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.day{background:var(--cream);color:var(--ink);border-radius:var(--r);overflow:hidden}
+.day .dh{background:var(--head);padding:12px 14px}
+.day .dh b{display:block;font-size:18px;letter-spacing:.08em}
+.day .dh span{color:var(--gray);font-size:14px}
+.day.today{box-shadow:0 0 0 4px var(--yellow)}
+.day.today .dh{background:var(--yellow);color:var(--navy)}
+.day.today .dh span{color:var(--navy)}
+.shift{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:2px solid var(--head)}
+.shift .t{flex:1}
+.shift .who{font-size:17px}
+.shift .tm{font-size:15px}
+.shift .job{color:var(--gray);font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+.x{background:var(--head);color:var(--red);font-size:14px;padding:8px 10px}
+.add{padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.add .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.add input.f,.add select.f{font-size:15px;padding:10px}
+.add .btn{font-size:15px;padding:11px}
+.none{color:var(--gray);font-size:14px;padding:12px 14px}
+.panel{background:var(--cream);color:var(--ink);border-radius:var(--r);padding:18px;max-width:720px;display:flex;flex-direction:column;gap:12px;margin-bottom:16px}
+.panel h3{font-size:19px;letter-spacing:.04em}
+.panel p{color:var(--gray);font-size:15px;font-weight:600}
+.staffRow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:2px solid var(--head)}
+.staffRow .nm{flex:1;font-size:18px}
+.staffRow .jb{color:var(--gray);font-size:14px;text-transform:uppercase;letter-spacing:.06em}
+.grid2{display:grid;grid-template-columns:1fr 1fr auto;gap:10px}
+#photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.ph{background:var(--cream);color:var(--ink);border-radius:var(--r);overflow:hidden}
+.ph img{width:100%;height:200px;object-fit:cover;display:block;background:var(--head)}
+.ph .pi{padding:12px 14px}
+.ph .pn{font-size:19px;font-weight:900}
+.ph .pc{font-size:15px}
+.ph .pt{color:var(--gray);font-size:13px;margin-top:4px}
+.msg{font-size:15px;min-height:20px}
+.msg.ok{color:var(--green)} .msg.bad{color:var(--red)}
+.empty{color:var(--gray);font-size:17px;padding:24px;text-align:center;border:2px dashed var(--navy3);border-radius:var(--r)}
+@media (max-width:759px){
+  header{padding:12px 14px} nav{margin-left:0;width:100%} nav button{flex:1;font-size:14px;padding:10px 6px}
+  main{padding:14px 12px 30px} .grid2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<section id="login">
+  <div class="brand" style="text-align:center"><div class="name" style="font-size:32px">Port Coffee</div><div class="sub">WAREHOUSE · OWNER</div></div>
+  <form class="box" id="loginBox">
+    <h1>OWNER LOGIN</h1>
+    <p>This page is for the owner only. The staff PIN does not work here.</p>
+    <input class="f" type="password" id="pw" placeholder="Owner password" autocomplete="current-password">
+    <button class="btn" type="submit">LOG IN</button>
+    <div class="err" id="loginErr"></div>
+  </form>
+</section>
+
+<section id="app" class="hide">
+  <header>
+    <div class="brand"><div class="name">Port Coffee</div><div class="sub">WAREHOUSE · OWNER</div></div>
+    <nav id="nav">
+      <button data-tab="schedule" class="on">Schedule</button>
+      <button data-tab="staff">Employees</button>
+      <button data-tab="photos">Packed photos</button>
+      <button data-tab="settings">PIN &amp; password</button>
+      <button data-tab="logout">Log out</button>
+    </nav>
+  </header>
+  <main>
+    <div id="tSchedule">
+      <div class="bar">
+        <h2 id="weekTitle">This week</h2>
+        <button class="btn navy" id="wPrev">PREV</button>
+        <button class="btn navy" id="wThis">THIS WEEK</button>
+        <button class="btn navy" id="wNext">NEXT</button>
+        <button class="btn" id="copyBtn">COPY LAST WEEK</button>
+      </div>
+      <div class="msg" id="schedMsg"></div>
+      <div id="days"></div>
+    </div>
+
+    <div id="tStaff" class="hide">
+      <div class="panel">
+        <h3>Add employee</h3>
+        <form class="grid2" id="staffForm">
+          <input class="f" id="sName" placeholder="Name" required>
+          <input class="f" id="sJob" placeholder="Job (e.g. Packer, Driver)">
+          <button class="btn green" type="submit">ADD</button>
+        </form>
+        <div class="msg" id="staffMsg"></div>
+      </div>
+      <div class="panel"><h3>Employees</h3><div id="staffList"></div></div>
+    </div>
+
+    <div id="tPhotos" class="hide">
+      <div class="bar"><h2>PACKED PHOTOS</h2><button class="btn navy" id="photoRefresh">REFRESH</button></div>
+      <div id="photos"></div>
+    </div>
+
+    <div id="tSettings" class="hide">
+      <form class="panel" id="pinForm">
+        <h3>Staff PIN</h3>
+        <p>The PIN staff type to open the warehouse screen. 4 to 8 digits. Screens that are open will ask for the new PIN.</p>
+        <input class="f" id="newPin" inputmode="numeric" pattern="\d{4,8}" placeholder="New staff PIN" autocomplete="off" required>
+        <button class="btn" type="submit">SAVE NEW PIN</button>
+        <div class="msg" id="pinMsg"></div>
+      </form>
+      <form class="panel" id="pwForm">
+        <h3>Owner password</h3>
+        <p>Used only for this owner page. At least 8 characters.</p>
+        <input class="f" type="password" id="newPw" placeholder="New owner password" autocomplete="new-password" required>
+        <input class="f" type="password" id="newPw2" placeholder="Type it again" autocomplete="new-password" required>
+        <button class="btn" type="submit">SAVE NEW PASSWORD</button>
+        <div class="msg" id="pwMsg"></div>
+      </form>
+    </div>
+  </main>
+</section>
+
+<script>
+(function(){
+  var API = 'https://www.portcoffeefranchise.com/_functions/warehouseApi';
+  var TZ = 'America/New_York';
+  var $ = function(id){ return document.getElementById(id); };
+  var password = sessionStorage.getItem('pcw_admin') || '';
+  var staff = [], weekOffset = 0;
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function api(type, data){
+    return fetch(API, {method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(Object.assign({type:type, password:password}, data || {}))})
+      .then(function(r){ return r.json(); }, function(){ throw new Error('No connection. Check the internet.'); })
+      .then(function(res){
+        if (!res.ok && res.error === 'BAD_PASSWORD') { logout('Please log in again.'); throw new Error('Please log in again.'); }
+        if (!res.ok) throw new Error(res.error || 'Something went wrong');
+        return res;
+      });
+  }
+  function msg(id, text, ok){ var el = $(id); el.textContent = text; el.className = 'msg ' + (ok ? 'ok' : 'bad'); }
+
+  $('loginBox').addEventListener('submit', function(e){
+    e.preventDefault();
+    var pw = $('pw').value; if (!pw) return;
+    $('loginErr').textContent = 'Checking...';
+    password = pw;
+    api('aLogin').then(function(){ sessionStorage.setItem('pcw_admin', pw); $('pw').value=''; $('loginErr').textContent=''; openApp(); })
+      .catch(function(){ password = ''; $('loginErr').textContent = 'Wrong password.'; var b = $('loginBox'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); });
+  });
+  function logout(m){ password=''; sessionStorage.removeItem('pcw_admin'); $('app').classList.add('hide'); $('login').classList.remove('hide'); $('loginErr').textContent = m || ''; }
+  function openApp(){ $('login').classList.add('hide'); $('app').classList.remove('hide'); setTab('schedule'); }
+
+  $('nav').addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; if (b.dataset.tab === 'logout') return logout(''); setTab(b.dataset.tab); });
+  function setTab(t){
+    Array.prototype.forEach.call(document.querySelectorAll('#nav button'), function(b){ b.classList.toggle('on', b.dataset.tab === t); });
+    $('tSchedule').classList.toggle('hide', t !== 'schedule');
+    $('tStaff').classList.toggle('hide', t !== 'staff');
+    $('tPhotos').classList.toggle('hide', t !== 'photos');
+    $('tSettings').classList.toggle('hide', t !== 'settings');
+    if (t === 'schedule') loadWeek();
+    if (t === 'staff') loadStaff();
+    if (t === 'photos') loadPhotos();
+  }
+
+  /* schedule */
+  function easternToday(){ return new Intl.DateTimeFormat('en-CA', {timeZone: TZ, year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date()); }
+  function addDays(day, n){ var d = new Date(day + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0,10); }
+  function mondayOf(day){ var d = new Date(day + 'T12:00:00Z'); return addDays(day, -((d.getUTCDay() + 6) % 7)); }
+  function fmtDay(day, o){ return new Date(day + 'T12:00:00Z').toLocaleDateString('en-US', Object.assign({timeZone:'UTC'}, o)); }
+  function fmtTime(t){ var h = Number(t.slice(0,2)), m = t.slice(3,5), ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return h + (m === '00' ? '' : ':' + m) + ' ' + ap; }
+  var DAYS = ['MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY','SUNDAY'];
+  function curMonday(){ return addDays(mondayOf(easternToday()), weekOffset * 7); }
+  function loadWeek(){
+    var today = easternToday(), mon = curMonday();
+    $('weekTitle').textContent = (weekOffset === 0 ? 'THIS WEEK · ' : '') + fmtDay(mon, {month:'short', day:'numeric'}).toUpperCase() + ' – ' + fmtDay(addDays(mon,6), {month:'short', day:'numeric'}).toUpperCase();
+    $('days').innerHTML = '<div class="empty" style="grid-column:1/-1">Loading...</div>';
+    api('aWeek', {monday: mon}).then(function(res){
+      staff = res.staff || [];
+      var by = {}; (res.shifts || []).forEach(function(s){ (by[s.day] = by[s.day] || []).push(s); });
+      var opts = '<option value="">Employee</option>' + staff.map(function(s){ return '<option value="' + esc(s.id) + '">' + esc(s.name) + (s.job ? ' · ' + esc(s.job) : '') + '</option>'; }).join('');
+      var h = '';
+      for (var i=0;i<7;i++){
+        var d = addDays(mon, i), list = (by[d] || []).sort(function(a,b){ return a.start < b.start ? -1 : 1; });
+        h += '<div class="day' + (d === today ? ' today' : '') + '"><div class="dh"><b>' + DAYS[i] + (d === today ? ' · TODAY' : '') + '</b><span>' + esc(fmtDay(d, {month:'long', day:'numeric'})) + '</span></div>' +
+          (list.length ? list.map(function(s){ return '<div class="shift"><div class="t"><div class="who">' + esc(s.name) + '</div><div class="tm">' + esc(fmtTime(s.start) + ' – ' + fmtTime(s.end)) + '</div>' + (s.job ? '<div class="job">' + esc(s.job) + '</div>' : '') + '</div><button class="x" data-del="' + esc(s.id) + '">DELETE</button></div>'; }).join('') : '<div class="none">No shifts</div>') +
+          '<form class="add" data-day="' + d + '">' +
+            (staff.length ? '<select class="f" name="staff" required>' + opts + '</select><div class="row"><input class="f" type="time" name="start" value="08:00" required><input class="f" type="time" name="end" value="16:00" required></div><button class="btn green" type="submit">ADD SHIFT</button>' : '<div class="none" style="padding:0">Add employees first.</div>') +
+          '</form></div>';
+      }
+      $('days').innerHTML = h;
+    }).catch(function(err){ $('days').innerHTML = '<div class="empty" style="grid-column:1/-1">' + esc(err.message) + '</div>'; });
+  }
+  $('days').addEventListener('submit', function(e){
+    e.preventDefault(); var f = e.target;
+    var sid = f.staff.value, st = f.start.value, en = f.end.value;
+    if (!sid) { msg('schedMsg', 'Pick an employee.', false); return; }
+    f.querySelector('button').disabled = true;
+    api('aAddShift', {staffId: sid, day: f.dataset.day, start: st, end: en}).then(function(){ msg('schedMsg', 'Shift added.', true); loadWeek(); })
+      .catch(function(err){ msg('schedMsg', err.message, false); f.querySelector('button').disabled = false; });
+  });
+  $('days').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-del]'); if (!b) return;
+    if (!confirm('Delete this shift?')) return;
+    b.disabled = true;
+    api('aRemoveShift', {id: b.dataset.del}).then(function(){ msg('schedMsg', 'Shift deleted.', true); loadWeek(); }).catch(function(err){ msg('schedMsg', err.message, false); b.disabled = false; });
+  });
+  $('wPrev').addEventListener('click', function(){ weekOffset--; loadWeek(); });
+  $('wNext').addEventListener('click', function(){ weekOffset++; loadWeek(); });
+  $('wThis').addEventListener('click', function(){ weekOffset = 0; loadWeek(); });
+  $('copyBtn').addEventListener('click', function(){
+    if (!confirm('Copy all shifts from the week before into this week?')) return;
+    api('aCopyWeek', {monday: curMonday()}).then(function(res){ msg('schedMsg', res.copied ? 'Copied ' + res.copied + ' shifts from last week.' : 'Nothing new to copy.', true); loadWeek(); })
+      .catch(function(err){ msg('schedMsg', err.message, false); });
+  });
+
+  /* staff */
+  function loadStaff(){
+    $('staffList').innerHTML = '<p>Loading...</p>';
+    api('aStaff').then(function(res){
+      staff = res.staff || [];
+      $('staffList').innerHTML = staff.length ? staff.map(function(s){ return '<div class="staffRow"><div class="nm">' + esc(s.name) + (s.job ? '<div class="jb">' + esc(s.job) + '</div>' : '') + '</div><button class="x" data-rm="' + esc(s.id) + '">REMOVE</button></div>'; }).join('') : '<p>No employees yet.</p>';
+    }).catch(function(err){ $('staffList').innerHTML = '<p>' + esc(err.message) + '</p>'; });
+  }
+  $('staffForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    api('aAddStaff', {name: $('sName').value, job: $('sJob').value}).then(function(){ msg('staffMsg', 'Added ' + $('sName').value + '.', true); $('sName').value=''; $('sJob').value=''; loadStaff(); })
+      .catch(function(err){ msg('staffMsg', err.message, false); });
+  });
+  $('staffList').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-rm]'); if (!b) return;
+    if (!confirm('Remove this employee? Their past shifts stay on the schedule.')) return;
+    api('aRemoveStaff', {id: b.dataset.rm}).then(function(){ msg('staffMsg', 'Removed.', true); loadStaff(); }).catch(function(err){ msg('staffMsg', err.message, false); });
+  });
+
+  /* photos */
+  function loadPhotos(){
+    $('photos').innerHTML = '<div class="empty" style="grid-column:1/-1">Loading...</div>';
+    api('aPhotos').then(function(res){
+      var list = res.photos || [];
+      $('photos').innerHTML = list.length ? list.map(function(p){
+        return '<a class="ph" href="' + esc(p.photoUrl) + '" target="_blank" rel="noopener" style="text-decoration:none"><img src="' + esc(p.photoUrl) + '/v1/fill/w_440,h_400,q_80/p.jpg" alt="Packed photo for order ' + esc(p.number) + '" loading="lazy"><div class="pi"><div class="pn">#' + esc(p.number) + '</div><div class="pc">' + esc(p.customer || '') + '</div><div class="pt">' + esc(p.photoAt ? new Date(p.photoAt).toLocaleString('en-US', {timeZone: TZ, month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}) : '') + (p.emailed ? ' · EMAILED' : '') + (p.stage !== 'DONE' ? ' · NOT DONE' : '') + '</div></div></a>';
+      }).join('') : '<div class="empty" style="grid-column:1/-1">No packed photos yet.</div>';
+    }).catch(function(err){ $('photos').innerHTML = '<div class="empty" style="grid-column:1/-1">' + esc(err.message) + '</div>'; });
+  }
+  $('photoRefresh').addEventListener('click', loadPhotos);
+
+  /* settings */
+  $('pinForm').addEventListener('submit', function(e){
+    e.preventDefault(); var p = $('newPin').value.trim();
+    if (!/^\d{4,8}$/.test(p)) { msg('pinMsg', 'Use 4 to 8 digits.', false); return; }
+    api('aSetPin', {newPin: p}).then(function(){ msg('pinMsg', 'Staff PIN changed.', true); $('newPin').value=''; }).catch(function(err){ msg('pinMsg', err.message, false); });
+  });
+  $('pwForm').addEventListener('submit', function(e){
+    e.preventDefault(); var a = $('newPw').value, b = $('newPw2').value;
+    if (a !== b) { msg('pwMsg', 'The two passwords do not match.', false); return; }
+    if (a.length < 8) { msg('pwMsg', 'Use at least 8 characters.', false); return; }
+    api('aSetPassword', {newPassword: a}).then(function(){ password = a; sessionStorage.setItem('pcw_admin', a); msg('pwMsg', 'Owner password changed.', true); $('newPw').value=''; $('newPw2').value=''; }).catch(function(err){ msg('pwMsg', err.message, false); });
+  });
+
+  if (password) api('aLogin').then(openApp).catch(function(){});
+})();
+</script>
+</body>
+</html>

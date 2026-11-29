@@ -2,532 +2,756 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Port Coffee - Warehouse</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0F1E33">
+<title>Port Coffee · Warehouse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --bg:#111315; --panel:#1b1e21; --panel2:#24282c; --line:#33383d;
-    --text:#f2f2f0; --muted:#a3a8ad; --new:#e5484d; --new-bg:#3a1517;
-    --wait:#f5a524; --done:#30a46c; --pick:#3e8ef7; --accent:#c8a27a;
-  }
-  *{box-sizing:border-box}
-  html,body{margin:0;background:var(--bg);color:var(--text);
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:16px}
-  button{font:inherit;cursor:pointer;border:0;border-radius:10px}
-  .hidden{display:none!important}
+:root{
+  --navy:#0F1E33; --navy2:#172a45; --navy3:#22385a;
+  --cream:#F5F2EC; --head:#E7E2D9; --gray:#8A847B; --ink:#1B1A17;
+  --yellow:#FFC72C; --green:#16A34A; --red:#DC2626;
+  --r:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--navy);color:var(--cream);font-family:Inter,system-ui,sans-serif;font-weight:700;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;font-weight:800;cursor:pointer;border:0;border-radius:12px}
+.hide{display:none!important}
 
-  /* PIN */
-  #pinScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
-  .pinCard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:32px;width:100%;max-width:360px;text-align:center}
-  .pinCard h1{margin:0 0 4px;font-size:22px}
-  .pinCard p{margin:0 0 20px;color:var(--muted)}
-  #pinInput{width:100%;font-size:32px;letter-spacing:10px;text-align:center;padding:14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
-  #pinBtn{margin-top:14px;width:100%;padding:14px;background:var(--accent);color:#1a1209;font-weight:700;font-size:18px}
-  #pinErr{color:var(--new);min-height:22px;margin-top:10px}
+/* brand */
+.brand .name{font-family:"Playfair Display",Georgia,serif;font-weight:800;text-transform:uppercase;letter-spacing:.18em;font-size:26px;color:var(--cream);line-height:1}
+.brand .sub{font-size:13px;letter-spacing:.32em;color:var(--gray);margin-top:6px}
 
-  /* Header */
-  header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);
-    padding:14px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-  header h1{margin:0;font-size:20px;letter-spacing:.3px}
-  header .sub{color:var(--muted);font-size:13px}
-  .stats{display:flex;gap:10px;margin-left:auto;flex-wrap:wrap}
-  .stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 12px;text-align:center;min-width:84px}
-  .stat b{display:block;font-size:22px}
-  .stat span{font-size:12px;color:var(--muted)}
-  .stat.new b{color:var(--new)} .stat.wait b{color:var(--wait)} .stat.done b{color:var(--done)}
-  .hdrBtn{background:var(--panel2);color:var(--text);padding:10px 14px;border:1px solid var(--line)}
-  .hdrBtn.on{background:var(--accent);color:#1a1209;border-color:var(--accent)}
+/* lock */
+#lock{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 18px;gap:22px}
+#lock .brand{text-align:center}
+#lock .brand .name{font-size:34px}
+.lockBox{background:var(--navy2);border-radius:24px;padding:28px 26px;width:min(400px,100%);text-align:center}
+.lockBox h1{font-size:28px;letter-spacing:.12em}
+.lockBox p{color:var(--gray);font-size:16px;margin-top:8px}
+.dots{display:flex;justify-content:center;gap:14px;margin:22px 0 8px;min-height:22px}
+.dots i{width:18px;height:18px;border-radius:50%;background:var(--navy3);display:block}
+.dots i.on{background:var(--yellow)}
+#pinMsg{min-height:24px;color:#ff6b6b;font-size:17px}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.pad button{height:72px;font-size:30px;background:var(--navy3);color:var(--cream)}
+.pad button:active{transform:scale(.97)}
+.pad .clr{font-size:18px;background:#2c3446}
+.pad .ent{font-size:18px;background:var(--yellow);color:var(--navy)}
+.shake{animation:shake .45s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}}
 
-  #banner{background:var(--new);color:#fff;font-weight:800;font-size:22px;text-align:center;padding:14px;
-    display:flex;justify-content:center;align-items:center;gap:16px;animation:pulse 1s infinite}
-  #banner button{background:#fff;color:var(--new);padding:8px 16px;font-weight:800}
-  @media (max-width:520px){#banner{font-size:16px;padding:10px}#banner button{padding:6px 10px}}
-  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.75}}
+/* top bar */
+#top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 22px;background:var(--navy);position:sticky;top:0;z-index:10;border-bottom:1px solid var(--navy3)}
+.right{display:flex;align-items:center;gap:12px;min-width:0}
+#chip{display:flex;align-items:center;gap:10px;padding:12px 18px;border-radius:999px;font-size:18px;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw;border:0;color:#fff}
+#chip .dot{width:12px;height:12px;border-radius:50%;background:#fff;flex:none}
+#chip.good{background:var(--green)}
+#chip.bad{background:var(--red);animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.75}}
+#menuBtn{background:var(--cream);color:var(--navy);font-size:18px;padding:12px 20px;flex:none}
+#menu{position:absolute;right:22px;top:72px;background:var(--cream);color:var(--ink);border-radius:var(--r);padding:8px;min-width:230px;box-shadow:0 12px 40px rgba(0,0,0,.45);z-index:20}
+#menu button{display:block;width:100%;text-align:left;background:none;color:var(--ink);font-size:19px;padding:14px 16px}
+#menu button:hover,#menu button.cur{background:var(--head)}
 
-  main{padding:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
-  .empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:80px 20px;font-size:20px}
+/* board */
+main{padding:18px 22px 30px}
+#board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+.col h2{display:flex;align-items:center;justify-content:space-between;font-size:22px;letter-spacing:.14em;margin-bottom:12px;padding:0 4px}
+.col h2 b{background:var(--navy3);border-radius:999px;min-width:46px;text-align:center;padding:4px 12px;font-size:22px}
+.col.cNEW h2 b.has{background:var(--red);color:#fff}
+.col.cREADY h2 b.has{background:var(--green);color:#fff}
+.stack{display:flex;flex-direction:column;gap:14px}
+.empty{color:var(--gray);font-size:18px;padding:26px 8px;text-align:center;border:2px dashed var(--navy3);border-radius:var(--r)}
 
-  .card{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
-  .card.isNew{border-color:var(--new);background:linear-gradient(var(--new-bg),var(--panel) 60%);animation:flash 1.2s infinite}
-  @keyframes flash{0%,100%{box-shadow:0 0 0 0 rgba(229,72,77,.0)}50%{box-shadow:0 0 0 6px rgba(229,72,77,.35)}}
-  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-  .num{font-size:24px;font-weight:800}
-  .age{font-size:13px;color:var(--muted)}
-  .tags{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-  .tag{font-size:12px;font-weight:700;padding:4px 8px;border-radius:999px;background:var(--panel2);white-space:nowrap}
-  .tag.new{background:var(--new);color:#fff}
-  .tag.ship{background:#2a2f35;color:var(--text)}
-  .tag.pickup{background:var(--pick);color:#fff}
-  .tag.unpaid{background:var(--wait);color:#1a1209}
-  .tag.partial{background:#5b4a1e;color:#ffd88a}
-  .cust b{font-size:18px}
-  .cust div{color:var(--muted);font-size:14px;margin-top:2px}
-  .items{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 0}
-  .item{display:flex;gap:10px;align-items:center;padding:6px 0}
-  .qty{min-width:48px;height:40px;border-radius:8px;background:var(--panel2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px}
-  .iname{font-size:15px;line-height:1.25}
-  .iopt{font-size:12px;color:var(--muted)}
-  .note{background:#2b2616;color:#ffe3a3;border-radius:8px;padding:8px 10px;font-size:14px}
-  .foot{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:14px}
-  .foot b{color:var(--text);font-size:16px}
-  .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .actions button{padding:12px;font-weight:700}
-  .bAck{background:var(--new);color:#fff;grid-column:1/-1}
-  .bSlip{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
-  .bDone{background:var(--done);color:#fff}
-  .bDone:disabled{opacity:.6}
+.card{background:var(--cream);color:var(--ink);border-radius:var(--r);overflow:hidden}
+.card.isNew{box-shadow:0 0 0 4px var(--red);animation:glow 1.2s infinite}
+@keyframes glow{50%{box-shadow:0 0 0 4px rgba(220,38,38,.25)}}
+.ch{background:var(--head);padding:12px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ch .num{font-size:26px;font-weight:900}
+.ch .ago{margin-left:auto;color:var(--gray);font-size:16px}
+.tag{font-size:14px;font-weight:900;letter-spacing:.08em;padding:5px 10px;border-radius:8px}
+.tag.rush{background:var(--yellow);color:var(--navy)}
+.tag.prob{background:var(--red);color:#fff}
+.cb{padding:14px 16px 10px}
+.biz{font-size:22px;font-weight:800;line-height:1.2}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.pill{font-size:14px;font-weight:800;letter-spacing:.06em;padding:6px 10px;border-radius:8px;background:var(--navy);color:var(--cream)}
+.pill.pay{background:#fff;color:var(--ink);border:2px solid var(--head)}
+.pill.unpaid{background:var(--red);color:#fff}
+.items{margin-top:10px;border-top:2px solid var(--head)}
+.it{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:2px solid var(--head)}
+.it .q{min-width:54px;height:46px;border-radius:10px;background:var(--navy);color:var(--cream);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;position:relative;flex:none}
+.it .q:after{content:"";position:absolute;left:0;bottom:0;right:0;height:5px;border-radius:0 0 10px 10px;background:var(--cat,transparent)}
+.it .n{font-size:18px;line-height:1.25}
+.it .u{color:var(--gray);font-size:15px;margin-top:2px}
+.note{margin-top:10px;background:#fff6d6;border-left:6px solid var(--yellow);border-radius:8px;padding:10px 12px;font-size:16px;line-height:1.35}
+.probBox{margin-top:10px;background:#fde2e2;border-left:6px solid var(--red);border-radius:8px;padding:10px 12px;font-size:16px}
+.cf{display:flex;gap:10px;padding:6px 16px 16px}
+.next{flex:1;font-size:21px;letter-spacing:.06em;padding:18px 12px;background:var(--navy);color:var(--cream)}
+.next.sNEW{background:var(--red);color:#fff}
+.next.sREADY{background:var(--green);color:#fff}
+.more{font-size:15px;padding:0 16px;background:var(--head);color:var(--ink)}
 
-  /* Done list */
-  #doneWrap{padding:0 20px 30px}
-  #doneWrap h2{font-size:16px;color:var(--muted);font-weight:600;margin:10px 0}
-  .doneRow{display:flex;gap:12px;padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:6px;font-size:14px;align-items:center}
-  .doneRow .n{font-weight:800;min-width:64px}
-  .doneRow .c{flex:1}
-  .doneRow .ok{color:var(--done);font-weight:700}
+/* schedule */
+.weekBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.weekBar h2{font-size:24px;letter-spacing:.06em;margin-right:auto}
+.weekBar button{background:var(--navy3);color:var(--cream);font-size:16px;padding:12px 16px}
+.weekBar button.this{background:var(--yellow);color:var(--navy)}
+#days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}
+.day{background:var(--cream);color:var(--ink);border-radius:var(--r);overflow:hidden;min-height:160px}
+.day .dh{background:var(--head);padding:12px 14px}
+.day .dh b{display:block;font-size:20px;letter-spacing:.08em}
+.day .dh span{color:var(--gray);font-size:15px}
+.day.today{box-shadow:0 0 0 4px var(--yellow)}
+.day.today .dh{background:var(--yellow);color:var(--navy)}
+.day.today .dh span{color:var(--navy)}
+.shift{padding:10px 14px;border-bottom:2px solid var(--head)}
+.shift .who{font-size:18px}
+.shift .tm{font-size:16px;margin-top:2px}
+.shift .job{color:var(--gray);font-size:14px;margin-top:2px;text-transform:uppercase;letter-spacing:.06em}
+.day .none{color:var(--gray);font-size:15px;padding:14px}
 
-  /* Modal */
-  #modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;z-index:20;padding:20px}
-  .mbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;width:100%;max-width:420px}
-  .mbox h3{margin:0 0 6px}
-  .mbox p{margin:0 0 14px;color:var(--muted);font-size:14px}
-  .mbox label{font-size:13px;color:var(--muted)}
-  .mbox input,.mbox select{width:100%;padding:12px;margin:4px 0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px}
-  .mrow{display:flex;gap:8px}
-  .mrow button{flex:1;padding:12px;font-weight:700}
-  .mCancel{background:var(--panel2);color:var(--text)}
-  .mOk{background:var(--done);color:#fff}
-  .hint{font-size:12px;color:var(--muted);margin:-8px 0 12px}
-  .modeRow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 12px}
-  .modeBtn{background:var(--bg);color:var(--text);border:2px solid var(--line);padding:10px;text-align:left;display:flex;flex-direction:column;gap:3px}
-  .modeBtn span{font-size:12px;color:var(--muted)}
-  .modeBtn.on{border-color:var(--accent);background:#2a2218}
-  .err{color:var(--new);font-size:14px;min-height:18px}
-  #payModal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;z-index:25;padding:20px}
-  .payBtn{display:block;text-align:center;background:var(--done);color:#fff;font-weight:800;padding:14px;border-radius:10px;text-decoration:none;font-size:17px}
-  .mrow{flex-wrap:wrap}
-  .tag.due{background:var(--wait);color:#1a1209}
-  #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);padding:12px 18px;border-radius:10px;z-index:30}
+/* past */
+.past{display:flex;flex-direction:column;gap:10px;max-width:900px}
+.prow{background:var(--cream);color:var(--ink);border-radius:var(--r);display:flex;align-items:center;gap:14px;padding:12px 14px}
+.prow img{width:70px;height:70px;object-fit:cover;border-radius:10px;background:var(--head)}
+.prow .pn{font-size:20px;font-weight:900;min-width:80px}
+.prow .pc{flex:1;font-size:17px}
+.prow .pt{color:var(--gray);font-size:15px;text-align:right}
 
-  /* Packing slip (print only) */
-  #slip{display:none}
-  @media print{
-    html,body{background:#fff!important;color:#000}
-    #app,#pinScreen,#modal,#payModal,#toast{display:none!important}
-    #slip{display:block;padding:24px;font-family:Arial,Helvetica,sans-serif;color:#000}
-    #slip h1{margin:0;font-size:26px}
-    #slip .meta{margin:6px 0 18px;font-size:14px}
-    #slip table{width:100%;border-collapse:collapse;margin-top:10px}
-    #slip th,#slip td{border-bottom:1px solid #999;padding:8px;text-align:left;font-size:14px}
-    #slip th:first-child,#slip td:first-child{width:70px;text-align:center;font-size:18px;font-weight:700}
-    #slip .box{border:1px solid #000;padding:10px;margin-top:8px;font-size:14px}
-    #slip .check{width:22px}
-  }
-  #doneWrap{display:none}
-  .legend{display:flex;flex-wrap:wrap;gap:8px 16px;padding:10px 20px 0;font-size:14px;color:var(--muted)}
-  .legend span{display:inline-flex;align-items:center;gap:6px}
-  .legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
-  .item{border-left:6px solid var(--cat,#8b8d98);padding-left:8px;margin:4px 0;border-radius:4px;background:color-mix(in srgb,var(--cat,#8b8d98) 12%,transparent)}
-  .item .qty{background:var(--cat,#8b8d98);color:#111}
-  .iord{font-size:12px;color:var(--muted)}
+/* modals */
+.modal{position:fixed;inset:0;background:rgba(5,12,24,.78);display:flex;align-items:center;justify-content:center;padding:18px;z-index:40}
+.mbox{background:var(--cream);color:var(--ink);border-radius:22px;width:min(560px,100%);max-height:92vh;overflow:auto}
+.mbox .mh{background:var(--head);padding:16px 20px;font-size:22px;font-weight:900;letter-spacing:.04em}
+.mbox .mb{padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.big{font-size:20px;padding:18px;letter-spacing:.06em;width:100%}
+.bNavy{background:var(--navy);color:var(--cream)}
+.bGreen{background:var(--green);color:#fff}
+.bRed{background:var(--red);color:#fff}
+.bGhost{background:var(--head);color:var(--ink)}
+.bYellow{background:var(--yellow);color:var(--navy)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#photoPrev{width:100%;max-height:300px;object-fit:contain;border-radius:12px;background:var(--head)}
+label.l{font-size:15px;color:var(--gray);letter-spacing:.04em}
+input.f,select.f,textarea.f{width:100%;font:700 19px Inter,sans-serif;padding:14px;border-radius:12px;border:2px solid var(--head);background:#fff;color:var(--ink)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg button{background:#fff;border:2px solid var(--head);color:var(--ink);font-size:16px;padding:14px 8px}
+.seg button.on{border-color:var(--navy);background:var(--navy);color:var(--cream)}
+.err{color:var(--red);font-size:16px;min-height:20px}
+.okMsg{color:var(--green);font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{background:#fff;border:2px solid var(--head);color:var(--ink);font-size:16px;padding:12px 14px}
+.chips button.on{background:var(--navy);color:var(--cream);border-color:var(--navy)}
+
+/* phone */
+#tabs,#bottom{display:none}
+@media (max-width:1100px){ #days{grid-template-columns:repeat(4,minmax(0,1fr))} }
+@media (max-width:759px){
+  #top{padding:12px 14px}
+  .brand .name{font-size:19px;letter-spacing:.14em}
+  .brand .sub{font-size:11px}
+  #chip{font-size:13px;padding:8px 12px;max-width:42vw}
+  #chip .dot{width:9px;height:9px}
+  #menuBtn{font-size:15px;padding:10px 14px}
+  #menu{right:14px;top:62px}
+  main{padding:12px 12px 96px}
+  #tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+  #tabs button{background:var(--navy3);color:var(--cream);font-size:15px;padding:12px 4px;letter-spacing:.06em}
+  #tabs button.on{background:var(--cream);color:var(--navy)}
+  #tabs button b{display:inline-block;margin-left:6px;min-width:26px;border-radius:999px;background:rgba(255,255,255,.15);padding:1px 6px}
+  #tabs button.on b{background:var(--navy);color:var(--cream)}
+  #tabs button.alert b{background:var(--red);color:#fff}
+  #board{grid-template-columns:1fr}
+  .col h2{display:none}
+  .col{display:none}
+  .col.show{display:block}
+  #days{grid-template-columns:1fr}
+  .day{min-height:0}
+  #bottom{display:grid;grid-template-columns:1fr 1fr;position:fixed;left:0;right:0;bottom:0;background:var(--navy2);border-top:1px solid var(--navy3);padding:10px 12px calc(10px + env(safe-area-inset-bottom));gap:10px;z-index:15}
+  #bottom button{background:var(--navy3);color:var(--cream);font-size:17px;padding:14px}
+  #bottom button.on{background:var(--yellow);color:var(--navy)}
+  .ch .num{font-size:22px}
+  .next{font-size:18px}
+}
+@media print{body{background:#fff}}
 </style>
 </head>
 <body>
 
-<div id="pinScreen">
-  <div class="pinCard">
-    <h1>PORT COFFEE</h1>
-    <p>Warehouse &middot; Enter the PIN</p>
-    <input id="pinInput" type="password" inputmode="numeric" autocomplete="off" maxlength="12">
-    <button id="pinBtn">Open orders</button>
-    <div id="pinErr"></div>
+<!-- LOCK -->
+<section id="lock">
+  <div class="brand"><div class="name">Port Coffee</div><div class="sub">WAREHOUSE</div></div>
+  <div class="lockBox" id="lockBox">
+    <h1>ENTER PIN</h1>
+    <p>Ask your manager for the staff PIN.</p>
+    <div class="dots" id="dots"></div>
+    <div id="pinMsg"></div>
+    <div class="pad" id="pad">
+      <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+      <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+      <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+      <button data-k="C" class="clr">CLEAR</button><button data-k="0">0</button><button data-k="E" class="ent">ENTER</button>
+    </div>
   </div>
-</div>
+</section>
 
-<div id="app" class="hidden">
-  <header>
-    <div>
-      <h1>PORT COFFEE <span style="color:var(--muted);font-weight:500;font-size:16px">&middot; Incoming Orders</span></h1>
-      <div class="sub" id="updated">Loading...</div>
+<!-- APP -->
+<section id="app" class="hide">
+  <header id="top">
+    <div class="brand"><div class="name">Port Coffee</div><div class="sub">WAREHOUSE</div></div>
+    <div class="right">
+      <button id="chip" class="good"><span class="dot"></span><span id="chipText">ALL GOOD</span></button>
+      <button id="menuBtn">Menu</button>
     </div>
-    <div class="stats">
-      <div class="stat new"><b id="sNew">0</b><span>New</span></div>
-      <div class="stat wait"><b id="sOpen">0</b><span>To pack</span></div>
-      <div class="stat done"><b id="sToday">0</b><span>Done today</span></div>
+    <div id="menu" class="hide">
+      <button data-view="orders">Orders</button>
+      <button data-view="schedule">Schedule</button>
+      <button data-view="past">Past orders</button>
+      <button data-act="testAlarm">Test alarm</button>
+      <button data-act="lock">Lock screen</button>
     </div>
-    <button class="hdrBtn on" id="soundBtn">Sound on</button>
-    <button class="hdrBtn" id="refreshBtn">Refresh</button>
-    <button class="hdrBtn" id="lockBtn">Lock</button>
   </header>
-  <div id="banner" class="hidden"><span id="bannerText">NEW ORDER</span><button id="ackAll">Acknowledge all</button></div>
-  <div class="legend" id="legend"></div>
-  <main id="queue"></main>
-  <div id="doneWrap">
-    <h2>Recently completed</h2>
-    <div id="doneList"></div>
-  </div>
-</div>
 
-<div id="modal" class="hidden">
-  <div class="mbox">
-    <h3 id="mTitle">Mark order done</h3>
-    <p id="mText"></p>
-    <div id="trackFields">
-      <label>Tracking number (required)</label>
-      <input id="mTrack" placeholder="e.g. 1Z999AA10123456784" autocomplete="off">
-      <label>Carrier</label>
-      <select id="mCarrier">
-        <option value="ups">UPS</option>
-        <option value="fedex">FedEx</option>
-        <option value="usps">USPS</option>
-        <option value="other">Other / Freight</option>
-      </select>
-      <label>Shipping price charged to customer (required)</label>
-      <input id="mPrice" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00">
-      <div class="hint">Enter 0 only if shipping is free.</div>
-      <label>How should the customer pay for shipping?</label>
-      <div class="modeRow">
-        <button type="button" class="modeBtn on" data-mode="EMAIL"><b>Email invoice</b><span>Wix emails the customer a pay link</span></button>
-        <button type="button" class="modeBtn" data-mode="CHARGE"><b>Charge now</b><span>Open the card page and enter their card</span></button>
+  <main>
+    <div id="vOrders">
+      <div id="tabs">
+        <button data-tab="NEW">NEW<b id="tNEW">0</b></button>
+        <button data-tab="PICKING">PICKING<b id="tPICKING">0</b></button>
+        <button data-tab="READY">READY<b id="tREADY">0</b></button>
       </div>
-      <div id="mErr" class="err"></div>
+      <div id="board">
+        <div class="col cNEW" data-col="NEW"><h2>NEW <b id="cNEW">0</b></h2><div class="stack" id="sNEW"></div></div>
+        <div class="col cPICKING" data-col="PICKING"><h2>PICKING <b id="cPICKING">0</b></h2><div class="stack" id="sPICKING"></div></div>
+        <div class="col cREADY" data-col="READY"><h2>READY <b id="cREADY">0</b></h2><div class="stack" id="sREADY"></div></div>
+      </div>
     </div>
-    <div class="mrow">
-      <button class="mCancel" id="mCancel">Cancel</button>
-      <button class="mOk" id="mOk">Confirm</button>
-    </div>
-  </div>
-</div>
 
-<div id="payModal" class="hidden">
+    <div id="vSchedule" class="hide">
+      <div class="weekBar">
+        <h2 id="weekTitle">This week</h2>
+        <button id="wPrev">PREV</button><button id="wThis" class="this">THIS WEEK</button><button id="wNext">NEXT</button>
+      </div>
+      <div id="days"></div>
+    </div>
+
+    <div id="vPast" class="hide">
+      <div class="weekBar"><h2>PAST ORDERS</h2></div>
+      <div class="past" id="pastList"></div>
+    </div>
+  </main>
+
+  <nav id="bottom">
+    <button data-view="orders" class="on">Orders</button>
+    <button data-view="schedule">Schedule</button>
+  </nav>
+</section>
+
+<!-- MORE -->
+<div id="moreModal" class="modal hide">
   <div class="mbox">
-    <h3 id="pTitle">Charge shipping now</h3>
-    <p id="pText"></p>
-    <div class="mrow" style="flex-direction:column">
-      <a id="pOpen" class="payBtn" href="#" target="_blank" rel="noopener">Open card payment page</a>
-      <button class="mCancel" id="pCopy">Copy link</button>
-      <button class="mCancel" id="pClose">Done</button>
+    <div class="mh" id="moreTitle">Order</div>
+    <div class="mb">
+      <button class="big bRed" data-more="problem">Report problem</button>
+      <button class="big bNavy" data-more="label">Reprint label</button>
+      <button class="big bYellow" data-more="rush" id="rushBtn">Mark rush</button>
+      <button class="big bGhost hide" data-more="clear" id="clearBtn">Clear problem</button>
+      <button class="big bGhost" data-more="close">Close</button>
     </div>
   </div>
 </div>
 
-<div id="toast" class="hidden"></div>
-<div id="slip"></div>
+<!-- PROBLEM -->
+<div id="probModal" class="modal hide">
+  <div class="mbox">
+    <div class="mh" id="probTitle">Report problem</div>
+    <div class="mb">
+      <div class="chips" id="probChips">
+        <button>Out of stock</button><button>Damaged item</button><button>Wrong address</button><button>Missing info</button><button>Printer problem</button>
+      </div>
+      <textarea class="f" id="probText" rows="3" placeholder="What is wrong?"></textarea>
+      <div class="err" id="probErr"></div>
+      <div class="two"><button class="big bGhost" id="probCancel">Cancel</button><button class="big bRed" id="probSave">Report</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- PHOTO / DONE -->
+<div id="photoModal" class="modal hide">
+  <div class="mbox">
+    <div class="mh" id="photoTitle">Photo required</div>
+    <div class="mb">
+      <img id="photoPrev" class="hide" alt="Packed order photo">
+      <div class="two">
+        <button class="big bNavy" id="takeBtn">TAKE PHOTO</button>
+        <button class="big bGhost" id="chooseBtn">CHOOSE FROM PHONE</button>
+      </div>
+      <input type="file" id="camInput" accept="image/*" capture="environment" class="hide">
+      <input type="file" id="libInput" accept="image/*" class="hide">
+      <div id="shipFields" class="hide" style="display:flex;flex-direction:column;gap:10px">
+        <label class="l">TRACKING NUMBER</label>
+        <input class="f" id="fTrack" placeholder="e.g. 1Z999AA10123456784" autocomplete="off">
+        <div class="two">
+          <div><label class="l">CARRIER</label>
+            <select class="f" id="fCarrier"><option>UPS</option><option>FedEx</option><option>USPS</option><option value="other">Other / Freight</option></select></div>
+          <div><label class="l">SHIPPING PRICE ($)</label>
+            <input class="f" id="fPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>
+        </div>
+        <label class="l">CUSTOMER PAYS SHIPPING BY</label>
+        <div class="seg" id="fMode"><button data-mode="EMAIL" class="on">EMAIL INVOICE</button><button data-mode="CHARGE">CHARGE NOW</button></div>
+      </div>
+      <div class="err" id="photoErr"></div>
+      <div class="two"><button class="big bGhost" id="photoCancel">Cancel</button><button class="big bGreen" id="doneBtn" disabled style="opacity:.45">DONE</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- PAY LINK -->
+<div id="payModal" class="modal hide">
+  <div class="mbox">
+    <div class="mh">Charge shipping now</div>
+    <div class="mb">
+      <p style="font-size:17px">Open the card page and enter the customer's card.</p>
+      <a id="payLink" class="big bGreen" style="display:block;text-align:center;text-decoration:none;border-radius:12px" target="_blank" rel="noopener">OPEN CARD PAGE</a>
+      <button class="big bGhost" id="payClose">Close</button>
+    </div>
+  </div>
+</div>
 
 <script>
 (function(){
-  var REFRESH_MS = 30000;
-  var STANDALONE = location.protocol.indexOf('http') === 0 && window.parent === window; // full-page screen
-  var PREVIEW = !STANDALONE && (window.parent === window); // opened as a file = sample data
-  var pin = sessionStorage.getItem('whPin') || '';
-  var acked = JSON.parse(localStorage.getItem('whAcked') || '{}');
-  var soundOn = localStorage.getItem('whSound') !== 'off';
-  var CATS = [
-    {key:'dried', label:'Dried fruit', color:'#d6409f', re:/dried/i},
-    {key:'cups', label:'Cups & lids', color:'#3e8ef7', re:/\bcups?\b|lid|sleeve|straw|napkin|carrier/i},
-    {key:'milk', label:'Milk', color:'#e8e8e8', re:/milk|cream|creamer/i},
-    {key:'sauce', label:'Sauces & syrups', color:'#f08c2e', re:/sauce|syrup|puree|fruited/i},
-    {key:'powder', label:'Powders & tea', color:'#46c37b', re:/matcha|powder|chai|\btea\b|frappe|cocoa/i},
-    {key:'coffee', label:'Coffee', color:'#b07a45', re:/coffee|espresso|bean|blend/i}
-  ];
-  var OTHER = {key:'other', label:'Other', color:'#8b8d98'};
-  function drawLegend(){ var el = document.getElementById('legend'); if (el) el.innerHTML = CATS.concat([OTHER]).map(function(c){ return '<span><i style="background:' + c.color + '"></i>' + c.label + '</span>'; }).join(''); }
-  document.addEventListener('DOMContentLoaded', drawLegend); setTimeout(drawLegend, 0);
-  function cat(name){ for (var k=0;k<CATS.length;k++) if (CATS[k].re.test(name||'')) return CATS[k]; return OTHER; }
-  function catRank(name){ var c = cat(name); var i = CATS.indexOf(c); return i < 0 ? 99 : i; }
-  var openOrders = [], doneOrders = [], pending = {}, reqSeq = 0, timer = null, alarmTimer = null, firstLoad = true;
-  var audioCtx = null;
+  var API = 'https://www.portcoffeefranchise.com/_functions/warehouseApi';
+  var TZ = 'America/New_York';
+  var ALARM_START = 8, ALARM_END = 21; // 8 AM to 9 PM Eastern
+  var $ = function(id){ return document.getElementById(id); };
+  var pin = sessionStorage.getItem('pcw_pin') || '';
+  var entry = '';
+  var orders = [], acked = {}, view = 'orders', tab = 'NEW';
+  var online = true, lastOk = 0, timer = null, busy = {};
+  var weekOffset = 0;
 
-  function $(id){ return document.getElementById(id); }
-  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
-  function toast(t){ var el=$('toast'); el.textContent=t; el.classList.remove('hidden'); clearTimeout(el._t); el._t=setTimeout(function(){el.classList.add('hidden');},3000); }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 
-  // ---- messaging with Wix page code ----
-  function call(type, data){
-    if (PREVIEW) return previewCall(type, data);
-    if (STANDALONE) {
-      return fetch('https://www.portcoffeefranchise.com/_functions/warehouseApi', {method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(Object.assign({type: type, pin: pin}, data || {}))})
-        .then(function(r){ return r.json(); })
-        .then(function(d){ if (d.ok) return d; throw new Error(d.error || 'Error'); });
-    }
-    return new Promise(function(resolve, reject){
-      var id = ++reqSeq;
-      pending[id] = {resolve: resolve, reject: reject};
-      window.parent.postMessage(Object.assign({type: type, reqId: id, pin: pin}, data || {}), '*');
-      setTimeout(function(){ if (pending[id]) { delete pending[id]; reject(new Error('Timed out')); } }, 25000);
-    });
-  }
-  window.addEventListener('message', function(e){
-    var d = e.data || {};
-    if (!d.reqId || !pending[d.reqId]) return;
-    var p = pending[d.reqId]; delete pending[d.reqId];
-    if (d.ok) p.resolve(d); else p.reject(new Error(d.error || 'Error'));
-  });
-
-  // ---- sound ----
-  function beep(){
-    if (!soundOn) return;
-    try {
-      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-      [0, 0.25, 0.5].forEach(function(t){
-        var o = audioCtx.createOscillator(), g = audioCtx.createGain();
-        o.type = 'square'; o.frequency.value = 880;
-        g.gain.setValueAtTime(0.15, audioCtx.currentTime + t);
-        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + t + 0.2);
-        o.connect(g); g.connect(audioCtx.destination);
-        o.start(audioCtx.currentTime + t); o.stop(audioCtx.currentTime + t + 0.2);
-      });
-    } catch(e){}
-  }
-  function updateAlarm(){
-    var newCount = openOrders.filter(function(o){ return !acked[o.id]; }).length;
-    if (newCount > 0){
-      $('banner').classList.remove('hidden');
-      $('bannerText').textContent = newCount === 1 ? 'NEW ORDER' : newCount + ' NEW ORDERS';
-      if (!alarmTimer){ beep(); alarmTimer = setInterval(beep, 6000); }
-    } else {
-      $('banner').classList.add('hidden');
-      if (alarmTimer){ clearInterval(alarmTimer); alarmTimer = null; }
-    }
-    $('sNew').textContent = newCount;
-  }
-
-  // ---- render ----
-  function ago(iso){
-    var m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime())/60000));
-    if (m < 1) return 'just now';
-    if (m < 60) return m + ' min ago';
-    var h = Math.floor(m/60);
-    if (h < 24) return h + ' hr ' + (m%60) + ' min ago';
-    var d = Math.floor(h/24); return d + (d === 1 ? ' day ago' : ' days ago');
-  }
-  function when(iso){
-    var d = new Date(iso);
-    return d.toLocaleDateString([], {month:'short', day:'numeric'}) + ', ' + d.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
-  }
-
-  function render(){
-    var q = $('queue');
-    $('sOpen').textContent = openOrders.length;
-    var today = new Date().toDateString();
-    $('sToday').textContent = doneOrders.filter(function(o){ return o.doneAt && new Date(o.doneAt).toDateString() === today; }).length;
-
-    if (!openOrders.length){
-      q.innerHTML = '<div class="empty">All caught up. No orders waiting.</div>';
-    } else {
-      q.innerHTML = openOrders.map(function(o){
-        var isNew = !acked[o.id];
-        var tags = '';
-        if (isNew) tags += '<span class="tag new">NEW</span>';
-        tags += o.method === 'PICKUP' ? '<span class="tag pickup">PICKUP</span>' : '<span class="tag ship">SHIP</span>';
-        if (o.paymentStatus && o.paymentStatus !== 'PAID') tags += '<span class="tag unpaid">' + esc(o.paymentStatus.replace(/_/g,' ')) + '</span>';
-        if (o.balanceDueAmount > 0) tags += '<span class="tag due">DUE ' + esc(o.balanceDue) + '</span>';
-        if (o.fulfillmentStatus === 'PARTIALLY_FULFILLED') tags += '<span class="tag partial">PARTIAL</span>';
-        var units = o.items.reduce(function(s,i){ return s + (i.qty||0); }, 0);
-        return '<div class="card' + (isNew ? ' isNew' : '') + '">' +
-          '<div class="top"><div><div class="num">#' + esc(o.number) + '</div><div class="age">' + esc(when(o.created)) + ' &middot; ' + esc(ago(o.created)) + '</div></div><div class="tags">' + tags + '</div></div>' +
-          '<div class="cust"><b>' + esc(o.company || o.customer) + '</b>' +
-            (o.company ? '<div>' + esc(o.customer) + '</div>' : '') +
-            '<div>' + esc(o.address) + '</div>' +
-            (o.phone ? '<div>' + esc(o.phone) + '</div>' : '') + '</div>' +
-          '<div class="items">' + o.items.slice().sort(function(a,b){ return catRank(a.name) - catRank(b.name); }).map(function(i){
-            return '<div class="item" style="--cat:' + cat(i.name).color + '"><div class="qty">' + esc(i.qty) + '</div><div><div class="iname">' + esc(i.name) + '</div>' + (i.options ? '<div class="iopt">' + esc(i.options) + '</div>' : '') + (i.ordered && i.ordered !== i.qty ? '<div class="iord">' + esc(i.qty) + ' left of ' + esc(i.ordered) + ' ordered</div>' : '') + '</div></div>';
-          }).join('') + '</div>' +
-          (o.note ? '<div class="note"><b>Note:</b> ' + esc(o.note) + '</div>' : '') +
-          '<div class="foot"><span>' + units + ' units &middot; ' + o.items.length + ' lines</span><b>' + esc(o.total) + '</b></div>' +
-          '<div class="actions">' +
-            (isNew ? '<button class="bAck" data-ack="' + esc(o.id) + '">Acknowledge</button>' : '') +
-            '<button class="bSlip" data-slip="' + esc(o.id) + '">Packing slip</button>' +
-            '<button class="bDone" data-done="' + esc(o.id) + '">' + (o.method === 'PICKUP' ? 'Picked up' : 'Shipped') + '</button>' +
-          '</div></div>';
-      }).join('');
-    }
-
-    $('doneList').innerHTML = doneOrders.length ? doneOrders.map(function(o){
-      return '<div class="doneRow"><span class="n">#' + esc(o.number) + '</span><span class="c">' + esc(o.company || o.customer) + '</span><span>' + esc(when(o.created)) + '</span>' + (o.balanceDueAmount > 0 ? '<span class="tag due">Shipping due ' + esc(o.balanceDue) + '</span>' : '<span class="ok">Done</span>') + '</div>';
-    }).join('') : '<div class="doneRow">Nothing yet.</div>';
-
-    updateAlarm();
-  }
-
-  // ---- load ----
-  function load(){
-    return call('load').then(function(res){
-      openOrders = res.open || [];
-      doneOrders = (res.done || []).map(function(o){ o.doneAt = o.doneAt || o.updated || o.created; return o; });
-      if (firstLoad){
-        // On first open, don't alarm for orders older than 24 hours
-        openOrders.forEach(function(o){ if (Date.now() - new Date(o.created).getTime() > 86400000) acked[o.id] = true; });
-        localStorage.setItem('whAcked', JSON.stringify(acked));
-        firstLoad = false;
-      }
-      $('updated').textContent = 'Updated ' + new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit', second:'2-digit'}) + ' \u00b7 refreshes every 30 sec';
-      render();
-    }).catch(function(err){
-      if (err.message === 'BAD_PIN'){ lock('Wrong PIN. Try again.'); return; }
-      $('updated').textContent = 'Could not refresh (' + err.message + '). Retrying...';
-    });
-  }
-
-  function unlock(){
-    $('pinScreen').classList.add('hidden');
-    $('app').classList.remove('hidden');
-    load();
-    clearInterval(timer); timer = setInterval(load, REFRESH_MS);
-  }
-  function lock(msg){
-    pin = ''; sessionStorage.removeItem('whPin');
-    clearInterval(timer);
-    if (alarmTimer){ clearInterval(alarmTimer); alarmTimer = null; }
-    $('app').classList.add('hidden');
-    $('pinScreen').classList.remove('hidden');
-    $('pinErr').textContent = msg || '';
-    $('pinInput').value = ''; $('pinInput').focus();
-  }
-
-  $('pinBtn').onclick = function(){
-    var v = $('pinInput').value.trim();
-    if (!v) return;
-    pin = v; $('pinErr').textContent = 'Checking...';
-    try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); } catch(e){}
-    call('load').then(function(){ sessionStorage.setItem('whPin', pin); $('pinErr').textContent=''; unlock(); })
-      .catch(function(err){ lock(err.message === 'BAD_PIN' ? 'Wrong PIN. Try again.' : 'Could not connect: ' + err.message); });
-  };
-  $('pinInput').addEventListener('keydown', function(e){ if (e.key === 'Enter') $('pinBtn').click(); });
-  $('lockBtn').onclick = function(){ lock(''); };
-  $('refreshBtn').onclick = function(){ load(); toast('Refreshed'); };
-  $('soundBtn').onclick = function(){
-    soundOn = !soundOn; localStorage.setItem('whSound', soundOn ? 'on' : 'off');
-    this.textContent = soundOn ? 'Sound on' : 'Sound off'; this.classList.toggle('on', soundOn);
-    if (soundOn) beep();
-  };
-  if (!soundOn){ $('soundBtn').textContent = 'Sound off'; $('soundBtn').classList.remove('on'); }
-  $('ackAll').onclick = function(){ openOrders.forEach(function(o){ acked[o.id] = true; }); localStorage.setItem('whAcked', JSON.stringify(acked)); render(); };
-
-  // ---- card buttons ----
-  var activeOrder = null;
-  $('queue').addEventListener('click', function(e){
-    var b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.ack){ acked[b.dataset.ack] = true; localStorage.setItem('whAcked', JSON.stringify(acked)); render(); }
-    if (b.dataset.slip){ printSlip(find(b.dataset.slip)); }
-    if (b.dataset.done){
-      activeOrder = find(b.dataset.done);
-      var pick = activeOrder.method === 'PICKUP';
-      $('mTitle').textContent = pick ? 'Mark as picked up' : 'Mark as shipped';
-      $('mText').textContent = pick
-        ? 'Order #' + activeOrder.number + ' for ' + (activeOrder.company || activeOrder.customer) + ' will be marked picked up in Wix.'
-        : 'Order #' + activeOrder.number + ' for ' + (activeOrder.company || activeOrder.customer) + '. The order will not be marked shipped until a tracking number and shipping price are entered.';
-      $('trackFields').classList.toggle('hidden', pick);
-      $('mTrack').value = ''; $('mPrice').value = ''; $('mErr').textContent = '';
-      setMode('EMAIL');
-      $('modal').classList.remove('hidden');
-    }
-  });
-  function find(id){ return openOrders.filter(function(o){ return o.id === id; })[0]; }
-  $('mCancel').onclick = function(){ $('modal').classList.add('hidden'); activeOrder = null; };
-  ['mTrack','mPrice'].forEach(function(id){ $(id).addEventListener('input', function(){ $('mErr').textContent = ''; }); });
-  var payMode = 'EMAIL';
-  function setMode(m){
-    payMode = m;
-    Array.prototype.forEach.call(document.querySelectorAll('.modeBtn'), function(b){ b.classList.toggle('on', b.dataset.mode === m); });
-    $('mOk').textContent = 'Confirm';
-  }
-  Array.prototype.forEach.call(document.querySelectorAll('.modeBtn'), function(b){ b.onclick = function(){ setMode(b.dataset.mode); }; });
-
-  function finishDone(o, extra){
-    acked[o.id] = true; localStorage.setItem('whAcked', JSON.stringify(acked));
-    openOrders = openOrders.filter(function(x){ return x.id !== o.id; });
-    o.doneAt = new Date().toISOString();
-    if (extra && extra.due) { o.balanceDueAmount = extra.due; o.balanceDue = '$' + extra.due.toFixed(2); }
-    doneOrders.unshift(o);
-    render();
-    $('modal').classList.add('hidden');
-    setTimeout(load, 2000);
-  }
-
-  $('mOk').onclick = function(){
-    if (!activeOrder) return;
-    var o = activeOrder, btn = this, pick = o.method === 'PICKUP';
-    var req, data;
-    if (pick){
-      req = 'fulfill'; data = {orderId: o.id};
-    } else {
-      var tracking = $('mTrack').value.trim();
-      var priceTxt = $('mPrice').value.trim();
-      var price = Number(priceTxt);
-      if (!tracking){ $('mErr').textContent = 'Enter the tracking number.'; $('mTrack').focus(); return; }
-      if (priceTxt === '' || isNaN(price) || price < 0){ $('mErr').textContent = 'Enter the shipping price (0 if free).'; $('mPrice').focus(); return; }
-      if (price > 0 && price < 1){ $('mErr').textContent = 'Shipping must be at least $1.00, or 0 if free.'; return; }
-      $('mErr').textContent = '';
-      req = 'ship'; data = {orderId: o.id, tracking: tracking, carrier: $('mCarrier').value, shippingPrice: price, mode: payMode};
-    }
-    btn.disabled = true; btn.textContent = 'Saving...';
-    call(req, data)
+  function api(type, data){
+    return fetch(API, {method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(Object.assign({type:type, pin:pin}, data || {}))})
+      .then(function(r){ return r.json(); })
       .then(function(res){
-        var r = res.result || {};
-        if (pick){ finishDone(o); toast('#' + o.number + ' marked picked up'); return; }
-        var price = data.shippingPrice;
-        finishDone(o, price > 0 ? {due: price} : null);
-        if (price > 0 && data.mode === 'CHARGE' && r.payUrl){
-          $('pText').textContent = 'Order #' + o.number + ' is marked shipped. Open the payment page and enter the customer\'s card to charge $' + price.toFixed(2) + ' for shipping.';
-          $('pOpen').href = r.payUrl; $('pOpen').dataset.url = r.payUrl;
-          $('payModal').classList.remove('hidden');
-        } else if (price > 0){
-          toast('#' + o.number + ' shipped. Shipping invoice for $' + price.toFixed(2) + ' emailed to the customer.');
-        } else {
-          toast('#' + o.number + ' shipped (free shipping).');
-        }
-      })
-      .catch(function(err){ $('mErr').textContent = 'Could not update: ' + err.message; if (pick) toast('Could not update: ' + err.message); })
-      .then(function(){ btn.disabled = false; btn.textContent = 'Confirm'; });
-  };
-  $('pClose').onclick = function(){ $('payModal').classList.add('hidden'); };
-  $('pCopy').onclick = function(){
-    var u = $('pOpen').dataset.url || '';
-    try { navigator.clipboard.writeText(u).then(function(){ toast('Link copied'); }, function(){ prompt('Copy this link', u); }); }
-    catch(e){ prompt('Copy this link', u); }
-  };
+        online = true; lastOk = Date.now();
+        if (!res.ok && res.error === 'BAD_PIN') { lockNow('PIN changed. Enter the new PIN.'); throw new Error('BAD_PIN'); }
+        if (!res.ok) throw new Error(res.error || 'Something went wrong');
+        return res;
+      }, function(e){ online = false; updateChip(); throw new Error('No connection. Check the internet.'); });
+  }
 
-  // ---- packing slip ----
-  function printSlip(o){
-    if (!o) return;
+  /* ---------- LOCK ---------- */
+  function drawDots(){ var h=''; for (var i=0;i<Math.max(4, entry.length);i++) h += '<i class="' + (i < entry.length ? 'on' : '') + '"></i>'; $('dots').innerHTML = h; }
+  function key(k){
+    unlockAudio();
+    $('pinMsg').textContent = '';
+    if (k === 'C') entry = '';
+    else if (k === 'E') return tryPin();
+    else if (entry.length < 8) entry += k;
+    drawDots();
+  }
+  function tryPin(){
+    if (!entry) return;
+    $('pinMsg').textContent = 'Checking...';
+    var test = entry;
+    fetch(API, {method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify({type:'unlock', pin:test})})
+      .then(function(r){ return r.json(); })
+      .then(function(res){
+        if (res.ok) { pin = test; sessionStorage.setItem('pcw_pin', pin); entry=''; drawDots(); openApp(); }
+        else { wrong(); }
+      }, function(){ $('pinMsg').textContent = 'No connection. Try again.'; });
+  }
+  function wrong(){
+    entry = ''; drawDots();
+    $('pinMsg').textContent = 'Wrong PIN. Try again.';
+    var b = $('lockBox'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+  }
+  function lockNow(msg){
+    pin = ''; sessionStorage.removeItem('pcw_pin');
+    clearInterval(timer); stopAlarm();
+    $('app').classList.add('hide'); $('lock').classList.remove('hide');
+    $('pinMsg').textContent = msg || '';
+  }
+  $('pad').addEventListener('click', function(e){ var b = e.target.closest('button'); if (b) key(b.dataset.k); });
+  document.addEventListener('keydown', function(e){
+    if ($('lock').classList.contains('hide')) return;
+    if (/^\d$/.test(e.key)) key(e.key);
+    else if (e.key === 'Enter') key('E');
+    else if (e.key === 'Backspace') { entry = entry.slice(0,-1); drawDots(); }
+    else if (e.key === 'Escape') key('C');
+  });
+  drawDots();
+
+  function openApp(){
+    $('lock').classList.add('hide'); $('app').classList.remove('hide');
+    try { acked = JSON.parse(localStorage.getItem('pcw_acked') || '{}'); } catch(e){ acked = {}; }
+    setView('orders');
+    load();
+    clearInterval(timer); timer = setInterval(load, 20000);
+  }
+
+  /* ---------- SOUND ---------- */
+  var ctx = null, alarmOn = false, alarmLoop = null;
+  function unlockAudio(){
+    try {
+      if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === 'suspended') ctx.resume();
+    } catch(e){}
+    updateChip();
+  }
+  document.addEventListener('pointerdown', unlockAudio, {passive:true});
+  function siren(){
+    if (!ctx) return;
+    var t = ctx.currentTime, master = ctx.createGain();
+    master.gain.value = 1; master.connect(ctx.destination);
+    for (var i=0;i<6;i++){
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'square';
+      o.frequency.setValueAtTime(i % 2 ? 1250 : 880, t + i*0.22);
+      g.gain.setValueAtTime(0.0001, t + i*0.22);
+      g.gain.exponentialRampToValueAtTime(0.9, t + i*0.22 + 0.02);
+      g.gain.setValueAtTime(0.9, t + i*0.22 + 0.18);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + i*0.22 + 0.21);
+      o.connect(g); g.connect(master);
+      o.start(t + i*0.22); o.stop(t + i*0.22 + 0.22);
+    }
+  }
+  function easternHour(){
+    return Number(new Intl.DateTimeFormat('en-US', {timeZone: TZ, hour:'numeric', hour12:false}).format(new Date())) % 24;
+  }
+  function alarmHours(){ var h = easternHour(); return h >= ALARM_START && h < ALARM_END; }
+  function startAlarm(){ if (alarmOn) return; alarmOn = true; siren(); alarmLoop = setInterval(siren, 2200); }
+  function stopAlarm(){ alarmOn = false; clearInterval(alarmLoop); }
+  function checkAlarm(){
+    var waiting = orders.some(function(o){ return o.column === 'NEW' && !acked[o.id]; });
+    if (waiting && alarmHours()) startAlarm(); else stopAlarm();
+  }
+
+  /* ---------- STATUS CHIP ---------- */
+  function updateChip(){
+    var problem = '';
+    if (!online) problem = 'OFFLINE · NO INTERNET';
+    else if (lastOk && Date.now() - lastOk > 90000) problem = 'NOT UPDATING';
+    else if (ctx && ctx.state !== 'running') problem = 'SOUND OFF · TAP SCREEN';
+    else if (!ctx && !$('app').classList.contains('hide')) problem = 'SOUND OFF · TAP SCREEN';
+    else {
+      var p = orders.filter(function(o){ return o.problem; });
+      if (p.length === 1) problem = 'PROBLEM · #' + p[0].number + ' ' + p[0].problem.toUpperCase();
+      else if (p.length > 1) problem = p.length + ' ORDERS HAVE PROBLEMS';
+    }
+    $('chip').className = problem ? 'bad' : 'good';
+    $('chipText').textContent = problem || 'ALL GOOD';
+    $('chip').title = problem || 'All good';
+  }
+  setInterval(updateChip, 5000);
+  $('chip').addEventListener('click', function(){ unlockAudio(); if (online) load(); });
+
+  /* ---------- MENU / VIEWS ---------- */
+  $('menuBtn').addEventListener('click', function(e){ e.stopPropagation(); $('menu').classList.toggle('hide'); });
+  document.addEventListener('click', function(e){ if (!e.target.closest('#menu') && e.target.id !== 'menuBtn') $('menu').classList.add('hide'); });
+  $('menu').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    $('menu').classList.add('hide');
+    if (b.dataset.view) setView(b.dataset.view);
+    if (b.dataset.act === 'testAlarm') { unlockAudio(); siren(); setTimeout(siren, 2200); }
+    if (b.dataset.act === 'lock') lockNow('');
+  });
+  $('bottom').addEventListener('click', function(e){ var b = e.target.closest('button'); if (b) setView(b.dataset.view); });
+  function setView(v){
+    view = v;
+    $('vOrders').classList.toggle('hide', v !== 'orders');
+    $('vSchedule').classList.toggle('hide', v !== 'schedule');
+    $('vPast').classList.toggle('hide', v !== 'past');
+    Array.prototype.forEach.call(document.querySelectorAll('#menu button[data-view]'), function(b){ b.classList.toggle('cur', b.dataset.view === v); });
+    Array.prototype.forEach.call(document.querySelectorAll('#bottom button'), function(b){ b.classList.toggle('on', b.dataset.view === v || (v === 'past' && false)); });
+    if (v === 'schedule') loadWeek();
+    if (v === 'past') loadPast();
+    window.scrollTo(0,0);
+  }
+  $('tabs').addEventListener('click', function(e){ var b = e.target.closest('button'); if (b) { tab = b.dataset.tab; drawTabs(); } });
+  function drawTabs(){
+    Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function(b){ b.classList.toggle('on', b.dataset.tab === tab); });
+    Array.prototype.forEach.call(document.querySelectorAll('.col'), function(c){ c.classList.toggle('show', c.dataset.col === tab); });
+  }
+
+  /* ---------- ORDERS ---------- */
+  function load(){
+    return api('board').then(function(res){
+      orders = res.orders || [];
+      orders.forEach(function(o){ if (o.stage !== 'NEW') acked[o.id] = true; });
+      drawBoard(); checkAlarm(); updateChip();
+    }).catch(function(){ updateChip(); });
+  }
+
+  function ago(iso){
+    var m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+    if (m < 1) return 'JUST NOW';
+    if (m < 60) return m + ' MIN AGO';
+    var h = Math.floor(m / 60);
+    if (h < 24) return h + ' HR ' + (m % 60) + ' MIN AGO';
+    var d = Math.floor(h / 24);
+    return d + (d === 1 ? ' DAY AGO' : ' DAYS AGO');
+  }
+  var UNIT_RE = /(\d+(?:\.\d+)?\s?(?:pcs|pc|pk|pack|ct|count|lbs|lb|kg|g|oz|ml|l)\b)/i;
+  function unitOf(i){
+    var parts = [];
+    var m = UNIT_RE.exec(i.name || '');
+    if (m) parts.push(m[1].replace(/\s+/g,''));
+    if (i.options) parts.push(i.options);
+    return parts.join(' · ');
+  }
+  var CATS = [
+    {c:'#d6409f', re:/dried/i}, {c:'#3e8ef7', re:/\bcups?\b|lid|sleeve|straw|napkin|carrier/i},
+    {c:'#9aa4b2', re:/milk|cream/i}, {c:'#f08c2e', re:/sauce|syrup|puree|fruited/i},
+    {c:'#16A34A', re:/matcha|powder|chai|\btea\b|frappe|cocoa/i}, {c:'#8a5a2b', re:/coffee|espresso|bean|blend/i}
+  ];
+  function catColor(n){ for (var k=0;k<CATS.length;k++) if (CATS[k].re.test(n||'')) return CATS[k].c; return 'transparent'; }
+
+  var NEXT = {
+    NEW: function(){ return 'GOT IT'; },
+    ACKED: function(){ return 'START PICKING'; },
+    PICKING: function(){ return 'PACKED'; },
+    PACKED: function(o){ return o.delivery === 'PICKUP' ? 'READY FOR PICKUP' : o.delivery === 'LOCAL DELIVERY' ? 'READY FOR DELIVERY' : 'READY TO SHIP'; },
+    READY: function(){ return 'TAKE PHOTO · DONE'; }
+  };
+  var AFTER = { NEW:'ACKED', ACKED:'PICKING', PICKING:'PACKED', PACKED:'READY' };
+
+  function card(o){
+    var isNew = o.column === 'NEW';
     var units = o.items.reduce(function(s,i){ return s + (i.qty||0); }, 0);
-    $('slip').innerHTML =
-      '<h1>PORT COFFEE &mdash; Packing Slip</h1>' +
-      '<div class="meta">Order #' + esc(o.number) + ' &nbsp;|&nbsp; ' + esc(when(o.created)) + ' &nbsp;|&nbsp; ' + (o.method === 'PICKUP' ? 'PICKUP' : 'SHIP') + '</div>' +
-      '<div class="box"><b>' + (o.method === 'PICKUP' ? 'Pickup for' : 'Ship to') + ':</b><br>' + esc(o.company || o.customer) + (o.company ? '<br>' + esc(o.customer) : '') + '<br>' + esc(o.address) + (o.phone ? '<br>' + esc(o.phone) : '') + '</div>' +
-      (o.note ? '<div class="box"><b>Customer note:</b> ' + esc(o.note) + '</div>' : '') +
-      '<table><thead><tr><th>Qty</th><th>Item</th><th class="check">&#10003;</th></tr></thead><tbody>' +
-      o.items.map(function(i){ return '<tr><td>' + esc(i.qty) + '</td><td>' + esc(i.name) + (i.options ? '<br><small>' + esc(i.options) + '</small>' : '') + '</td><td>&#9744;</td></tr>'; }).join('') +
-      '</tbody></table>' +
-      '<p><b>Total units: ' + units + '</b></p>' +
-      '<p>Packed by: ____________________ &nbsp;&nbsp; Boxes: ______</p>';
-    window.print();
+    var unpaid = o.paymentStatus && o.paymentStatus !== 'PAID';
+    return '<div class="card' + (isNew && !acked[o.id] ? ' isNew' : '') + '">' +
+      '<div class="ch"><span class="num">#' + esc(o.number) + '</span>' +
+        (o.rush ? '<span class="tag rush">RUSH</span>' : '') +
+        (o.problem ? '<span class="tag prob">PROBLEM</span>' : '') +
+        '<span class="ago">' + esc(ago(o.created)) + '</span></div>' +
+      '<div class="cb">' +
+        '<div class="biz">' + esc(o.company || o.customer) + '</div>' +
+        '<div class="meta"><span class="pill">' + esc(o.delivery) + '</span>' +
+          (o.payType ? '<span class="pill ' + (unpaid ? 'unpaid' : 'pay') + '">' + esc(o.payType) + '</span>' : '') +
+          '<span class="pill pay">' + units + ' ITEMS</span></div>' +
+        '<div class="items">' + o.items.map(function(i){
+          var u = unitOf(i);
+          return '<div class="it"><div class="q" style="--cat:' + catColor(i.name) + '">' + esc(i.qty) + '</div><div><div class="n">' + esc(i.name) + '</div>' + (u ? '<div class="u">' + esc(u) + '</div>' : '') + '</div></div>';
+        }).join('') + '</div>' +
+        (o.note ? '<div class="note"><b>NOTE:</b> ' + esc(o.note) + '</div>' : '') +
+        (o.problem ? '<div class="probBox"><b>PROBLEM:</b> ' + esc(o.problem) + '</div>' : '') +
+      '</div>' +
+      '<div class="cf"><button class="next s' + esc(o.stage === 'NEW' ? 'NEW' : o.stage === 'READY' ? 'READY' : '') + '" data-next="' + esc(o.id) + '"' + (busy[o.id] ? ' disabled style="opacity:.5"' : '') + '>' + esc(NEXT[o.stage](o)) + '</button>' +
+        '<button class="more" data-more-id="' + esc(o.id) + '">MORE</button></div>' +
+    '</div>';
   }
 
-  // ---- preview mode (only when this file is opened directly, not on Wix) ----
-  function previewCall(type){
-    return new Promise(function(resolve, reject){
-      setTimeout(function(){
-        if (pin !== '1234') return reject(new Error('BAD_PIN'));
-        if (type === 'fulfill') return resolve({ok:true});
-        if (type === 'ship') return resolve({ok:true, result:{ok:true, payUrl:'https://www.portcoffeefranchise.com/paylink/demo'}});
-        var now = Date.now();
-        resolve({ok:true, open:[
-          {id:'a', number:'10049', created:new Date(now-86400000*3).toISOString(), paymentStatus:'PAID', fulfillmentStatus:'NOT_FULFILLED', customer:'Saher Alshami', company:'', phone:'+1 252 721 4387', method:'SHIP', address:'205 Reade St, Greenville, NC 27858', note:'', total:'$2,452.00',
-            items:[{id:'1',name:'Hollander White Chocolate Sauce (6pc)',qty:3,options:''},{id:'2',name:'Turkish Coffee 10 lb Bag',qty:12,options:'Grind: Fine'},{id:'3',name:'Oat Milk Barista (12pc)',qty:6,options:''}]},
-          {id:'b', number:'10069', created:new Date(now-4*60000).toISOString(), paymentStatus:'PAID', fulfillmentStatus:'NOT_FULFILLED', customer:'Mohammed Ali', company:'Harbor Cafe', phone:'+1 504 875 5550', method:'SHIP', address:'1901 Manhattan Blvd, Harvey, LA 70058', note:'Please deliver before 10 AM', total:'$918.00',
-            items:[{id:'1',name:'Port Coffee Espresso Blend 5 lb',qty:8,options:''},{id:'2',name:'16 oz Hot Cups (1000ct)',qty:2,options:'Color: Black'}]},
-          {id:'c', number:'10070', created:new Date(now-40000).toISOString(), paymentStatus:'NOT_PAID', fulfillmentStatus:'NOT_FULFILLED', customer:'Lina Haddad', company:'Cedar Roastery', phone:'+1 313 555 0101', method:'PICKUP', address:'Dearborn warehouse', note:'', total:'$240.00',
-            items:[{id:'1',name:'Vanilla Syrup (6pc)',qty:2,options:''}]}
-        ], done:[
-          {id:'d', number:'10068', created:new Date(now-86400000*9).toISOString(), customer:'Socotra Coffee', company:'', items:[]},
-          {id:'e', number:'10067', created:new Date(now-86400000*10).toISOString(), customer:'Qahwa House', company:'', items:[]}
-        ]});
-      }, 300);
+  function drawBoard(){
+    var cols = {NEW:[], PICKING:[], READY:[]};
+    orders.forEach(function(o){ (cols[o.column] || cols.NEW).push(o); });
+    Object.keys(cols).forEach(function(k){
+      cols[k].sort(function(a,b){ if (a.rush !== b.rush) return a.rush ? -1 : 1; return new Date(a.created) - new Date(b.created); });
+      $('s'+k).innerHTML = cols[k].length ? cols[k].map(card).join('') : '<div class="empty">No orders</div>';
+      $('c'+k).textContent = cols[k].length; $('c'+k).classList.toggle('has', cols[k].length > 0);
+      $('t'+k).textContent = cols[k].length;
     });
+    var tb = document.querySelector('#tabs button[data-tab="NEW"]');
+    tb.classList.toggle('alert', cols.NEW.length > 0);
+    drawTabs();
   }
 
-  if (pin) unlock(); else $('pinInput').focus();
+  function find(id){ for (var i=0;i<orders.length;i++) if (orders[i].id === id) return orders[i]; return null; }
+
+  $('board').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    unlockAudio();
+    if (b.dataset.next) advance(find(b.dataset.next));
+    if (b.dataset.moreId) openMore(find(b.dataset.moreId));
+  });
+
+  function advance(o){
+    if (!o || busy[o.id]) return;
+    if (o.stage === 'READY') return openPhoto(o);
+    var to = AFTER[o.stage];
+    if (o.stage === 'NEW') { acked[o.id] = true; localStorage.setItem('pcw_acked', JSON.stringify(acked)); }
+    busy[o.id] = true;
+    var prev = o.stage; o.stage = to; o.column = {ACKED:'PICKING',PICKING:'PICKING',PACKED:'READY',READY:'READY'}[to];
+    drawBoard(); checkAlarm();
+    api('stage', {orderId:o.id, stage:to}).then(function(){ busy[o.id] = false; drawBoard(); },
+      function(err){ busy[o.id] = false; o.stage = prev; o.column = {NEW:'NEW',ACKED:'PICKING',PICKING:'PICKING',PACKED:'READY',READY:'READY'}[prev]; drawBoard(); alert(err.message); });
+  }
+
+  /* ---------- MORE ---------- */
+  var moreOrder = null;
+  function openMore(o){
+    if (!o) return; moreOrder = o;
+    $('moreTitle').textContent = 'Order #' + o.number;
+    $('rushBtn').textContent = o.rush ? 'Remove rush' : 'Mark rush';
+    $('clearBtn').classList.toggle('hide', !o.problem);
+    $('moreModal').classList.remove('hide');
+  }
+  $('moreModal').addEventListener('click', function(e){
+    if (e.target === $('moreModal')) return $('moreModal').classList.add('hide');
+    var b = e.target.closest('button'); if (!b) return;
+    var o = moreOrder, act = b.dataset.more;
+    $('moreModal').classList.add('hide');
+    if (act === 'problem') openProblem(o);
+    if (act === 'label') printLabel(o);
+    if (act === 'rush') { o.rush = !o.rush; drawBoard(); api('rush', {orderId:o.id, rush:o.rush}).catch(function(err){ alert(err.message); load(); }); }
+    if (act === 'clear') { o.problem = ''; drawBoard(); updateChip(); api('problem', {orderId:o.id, text:''}).catch(function(err){ alert(err.message); load(); }); }
+  });
+
+  var probOrder = null;
+  function openProblem(o){
+    probOrder = o; $('probTitle').textContent = 'Problem · #' + o.number;
+    $('probText').value = ''; $('probErr').textContent = '';
+    Array.prototype.forEach.call(document.querySelectorAll('#probChips button'), function(b){ b.classList.remove('on'); });
+    $('probModal').classList.remove('hide');
+  }
+  $('probChips').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    Array.prototype.forEach.call(document.querySelectorAll('#probChips button'), function(x){ x.classList.toggle('on', x === b); });
+    $('probText').value = b.textContent;
+  });
+  $('probCancel').addEventListener('click', function(){ $('probModal').classList.add('hide'); });
+  $('probSave').addEventListener('click', function(){
+    var t = $('probText').value.trim();
+    if (!t) { $('probErr').textContent = 'Pick or type the problem.'; return; }
+    var o = probOrder; o.problem = t; drawBoard(); updateChip();
+    $('probModal').classList.add('hide');
+    api('problem', {orderId:o.id, text:t}).catch(function(err){ alert(err.message); load(); });
+  });
+
+  function printLabel(o){
+    var w = window.open('', '_blank', 'width=520,height=760');
+    if (!w) { alert('Allow pop-ups to print the label.'); return; }
+    var items = o.items.map(function(i){ return '<tr><td style="font-size:20px;font-weight:800;padding:4px 10px 4px 0">' + esc(i.qty) + '</td><td style="font-size:15px;padding:4px 0">' + esc(i.name) + (unitOf(i) ? '<br><small>' + esc(unitOf(i)) + '</small>' : '') + '</td><td style="font-size:22px">&#9744;</td></tr>'; }).join('');
+    w.document.write('<!DOCTYPE html><html><head><title>Label #' + esc(o.number) + '</title><style>@page{size:4in 6in;margin:.2in}body{font-family:Arial,sans-serif;margin:0}h1{font-size:34px;margin:0}.box{border:3px solid #000;padding:12px;margin-bottom:10px}.k{font-size:12px;letter-spacing:.1em;color:#444}</style></head><body>' +
+      '<div class="box"><div class="k">PORT COFFEE · ORDER</div><h1>#' + esc(o.number) + (o.rush ? ' · RUSH' : '') + '</h1><div style="font-size:18px;font-weight:700;margin-top:6px">' + esc(o.delivery) + '</div></div>' +
+      '<div class="box"><div class="k">SHIP TO</div><div style="font-size:22px;font-weight:800">' + esc(o.company || o.customer) + '</div>' + (o.company ? '<div style="font-size:17px">' + esc(o.customer) + '</div>' : '') + '<div style="font-size:17px;margin-top:4px">' + esc(o.address) + '</div>' + (o.phone ? '<div style="font-size:15px">' + esc(o.phone) + '</div>' : '') + '</div>' +
+      '<div class="box"><div class="k">CONTENTS</div><table style="width:100%;border-collapse:collapse">' + items + '</table>' + (o.note ? '<p style="font-size:14px"><b>Note:</b> ' + esc(o.note) + '</p>' : '') + '</div>' +
+      '<script>window.onload=function(){window.print();}<\/script></body></html>');
+    w.document.close();
+  }
+
+  /* ---------- PHOTO / DONE ---------- */
+  var photoOrder = null, photoData = '', payMode = 'EMAIL';
+  function openPhoto(o){
+    photoOrder = o; photoData = '';
+    $('photoTitle').textContent = 'Photo required · #' + o.number;
+    $('photoPrev').classList.add('hide'); $('photoErr').textContent = '';
+    $('takeBtn').textContent = 'TAKE PHOTO';
+    var ship = o.delivery === 'SHIPPING';
+    $('shipFields').classList.toggle('hide', !ship);
+    $('fTrack').value = ''; $('fPrice').value = '';
+    setDoneEnabled(false);
+    $('photoModal').classList.remove('hide');
+  }
+  function setDoneEnabled(on){ $('doneBtn').disabled = !on; $('doneBtn').style.opacity = on ? '1' : '.45'; }
+  $('takeBtn').addEventListener('click', function(){ $('camInput').value=''; $('camInput').click(); });
+  $('chooseBtn').addEventListener('click', function(){ $('libInput').value=''; $('libInput').click(); });
+  $('camInput').addEventListener('change', function(){ if (this.files[0]) shrink(this.files[0]); });
+  $('libInput').addEventListener('change', function(){ if (this.files[0]) shrink(this.files[0]); });
+  function shrink(file){
+    $('photoErr').textContent = 'Preparing photo...';
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function(){
+      var max = 1600, w = img.naturalWidth, h = img.naturalHeight, s = Math.min(1, max / Math.max(w, h));
+      var c = document.createElement('canvas'); c.width = Math.round(w*s); c.height = Math.round(h*s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      var q = 0.82, data = c.toDataURL('image/jpeg', q);
+      while (data.length > 1400000 && q > 0.4) { q -= 0.1; data = c.toDataURL('image/jpeg', q); }
+      photoData = data; URL.revokeObjectURL(url);
+      $('photoPrev').src = data; $('photoPrev').classList.remove('hide');
+      $('takeBtn').textContent = 'RETAKE PHOTO';
+      $('photoErr').textContent = '';
+      setDoneEnabled(true);
+    };
+    img.onerror = function(){ $('photoErr').textContent = 'Could not read that photo. Try again.'; };
+    img.src = url;
+  }
+  $('fMode').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return; payMode = b.dataset.mode;
+    Array.prototype.forEach.call(document.querySelectorAll('#fMode button'), function(x){ x.classList.toggle('on', x === b); });
+  });
+  $('photoCancel').addEventListener('click', function(){ $('photoModal').classList.add('hide'); });
+  $('doneBtn').addEventListener('click', function(){
+    var o = photoOrder;
+    if (!photoData) { $('photoErr').textContent = 'Take a photo first.'; return; }
+    var extra = {};
+    if (o.delivery === 'SHIPPING') {
+      var tr = $('fTrack').value.trim(), pr = $('fPrice').value.trim();
+      if (!tr) { $('photoErr').textContent = 'Enter the tracking number.'; return; }
+      if (pr === '' || isNaN(Number(pr))) { $('photoErr').textContent = 'Enter the shipping price (0 if free).'; return; }
+      if (Number(pr) > 0 && Number(pr) < 1) { $('photoErr').textContent = 'Shipping must be at least $1.00, or 0 if free.'; return; }
+      extra = {tracking: tr, carrier: $('fCarrier').value, shippingPrice: Number(pr), mode: payMode};
+    }
+    setDoneEnabled(false); $('photoErr').textContent = 'Saving photo...';
+    api('photo', {orderId:o.id, photo: photoData}).then(function(res){
+      $('photoErr').textContent = 'Finishing order...';
+      return api('done', Object.assign({orderId:o.id, photoUrl: res.photoUrl}, extra));
+    }).then(function(res){
+      $('photoModal').classList.add('hide');
+      orders = orders.filter(function(x){ return x.id !== o.id; }); drawBoard(); checkAlarm();
+      if (res.payUrl && extra.mode === 'CHARGE') { $('payLink').href = res.payUrl; $('payModal').classList.remove('hide'); }
+      load();
+    }).catch(function(err){ $('photoErr').textContent = err.message; setDoneEnabled(true); });
+  });
+  $('payClose').addEventListener('click', function(){ $('payModal').classList.add('hide'); });
+
+  /* ---------- SCHEDULE ---------- */
+  function easternToday(){
+    var p = new Intl.DateTimeFormat('en-CA', {timeZone: TZ, year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date());
+    return p; // YYYY-MM-DD
+  }
+  function addDays(day, n){ var d = new Date(day + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0,10); }
+  function mondayOf(day){ var d = new Date(day + 'T12:00:00Z'); var w = (d.getUTCDay() + 6) % 7; return addDays(day, -w); }
+  function fmtDay(day, opts){ return new Date(day + 'T12:00:00Z').toLocaleDateString('en-US', Object.assign({timeZone:'UTC'}, opts)); }
+  function fmtTime(t){ var h = Number(t.slice(0,2)), m = t.slice(3,5); var ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return h + (m === '00' ? '' : ':' + m) + ' ' + ap; }
+  var DAYS = ['MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY','SUNDAY'];
+  function loadWeek(){
+    var today = easternToday(), mon = addDays(mondayOf(today), weekOffset * 7);
+    $('weekTitle').textContent = (weekOffset === 0 ? 'THIS WEEK · ' : '') + fmtDay(mon, {month:'short', day:'numeric'}).toUpperCase() + ' – ' + fmtDay(addDays(mon,6), {month:'short', day:'numeric'}).toUpperCase();
+    $('wThis').classList.toggle('this', weekOffset !== 0);
+    $('days').innerHTML = '<div class="empty" style="grid-column:1/-1">Loading schedule...</div>';
+    api('week', {monday: mon}).then(function(res){
+      var by = {}; (res.shifts || []).forEach(function(s){ (by[s.day] = by[s.day] || []).push(s); });
+      var h = '';
+      for (var i=0;i<7;i++){
+        var d = addDays(mon, i), list = (by[d] || []).sort(function(a,b){ return a.start < b.start ? -1 : 1; });
+        h += '<div class="day' + (d === today ? ' today' : '') + '"><div class="dh"><b>' + DAYS[i] + (d === today ? ' · TODAY' : '') + '</b><span>' + esc(fmtDay(d, {month:'long', day:'numeric'})) + '</span></div>' +
+          (list.length ? list.map(function(s){ return '<div class="shift"><div class="who">' + esc(s.name) + '</div><div class="tm">' + esc(fmtTime(s.start) + ' – ' + fmtTime(s.end)) + '</div>' + (s.job ? '<div class="job">' + esc(s.job) + '</div>' : '') + '</div>'; }).join('') : '<div class="none">No shifts</div>') +
+          '</div>';
+      }
+      $('days').innerHTML = h;
+    }).catch(function(err){ $('days').innerHTML = '<div class="empty" style="grid-column:1/-1">' + esc(err.message) + '</div>'; });
+  }
+  $('wPrev').addEventListener('click', function(){ weekOffset--; loadWeek(); });
+  $('wNext').addEventListener('click', function(){ weekOffset++; loadWeek(); });
+  $('wThis').addEventListener('click', function(){ weekOffset = 0; loadWeek(); });
+
+  /* ---------- PAST ---------- */
+  function loadPast(){
+    $('pastList').innerHTML = '<div class="empty">Loading...</div>';
+    api('past').then(function(res){
+      var list = res.orders || [];
+      $('pastList').innerHTML = list.length ? list.map(function(o){
+        return '<div class="prow">' + (o.photoUrl ? '<a href="' + esc(o.photoUrl) + '" target="_blank" rel="noopener"><img src="' + esc(o.photoUrl) + '/v1/fill/w_140,h_140,q_80/p.jpg" alt="Packed photo for order ' + esc(o.number) + '" loading="lazy"></a>' : '<img alt="">') +
+          '<div class="pn">#' + esc(o.number) + '</div><div class="pc">' + esc(o.customer || '') + '</div>' +
+          '<div class="pt">' + esc(o.doneAt ? new Date(o.doneAt).toLocaleString('en-US', {timeZone: TZ, month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}) : '') + '<br>' + (o.emailed ? 'PHOTO EMAILED' : 'PHOTO SAVED') + '</div></div>';
+      }).join('') : '<div class="empty">No finished orders yet.</div>';
+    }).catch(function(err){ $('pastList').innerHTML = '<div class="empty">' + esc(err.message) + '</div>'; });
+  }
+
+  /* ---------- START ---------- */
+  if (pin) {
+    fetch(API, {method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify({type:'unlock', pin:pin})})
+      .then(function(r){ return r.json(); }).then(function(res){ if (res.ok) openApp(); else lockNow(''); }, function(){ openApp(); });
+  }
+  setInterval(function(){ if (view === 'orders' && orders.length) drawBoard(); }, 60000);
 })();
 </script>
 </body>
