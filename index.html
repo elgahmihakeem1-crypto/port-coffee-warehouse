@@ -122,6 +122,13 @@
     #slip .box{border:1px solid #000;padding:10px;margin-top:8px;font-size:14px}
     #slip .check{width:22px}
   }
+  #doneWrap{display:none}
+  .legend{display:flex;flex-wrap:wrap;gap:8px 16px;padding:10px 20px 0;font-size:14px;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+  .item{border-left:6px solid var(--cat,#8b8d98);padding-left:8px;margin:4px 0;border-radius:4px;background:color-mix(in srgb,var(--cat,#8b8d98) 12%,transparent)}
+  .item .qty{background:var(--cat,#8b8d98);color:#111}
+  .iord{font-size:12px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -152,6 +159,7 @@
     <button class="hdrBtn" id="lockBtn">Lock</button>
   </header>
   <div id="banner" class="hidden"><span id="bannerText">NEW ORDER</span><button id="ackAll">Acknowledge all</button></div>
+  <div class="legend" id="legend"></div>
   <main id="queue"></main>
   <div id="doneWrap">
     <h2>Recently completed</h2>
@@ -213,6 +221,19 @@
   var pin = sessionStorage.getItem('whPin') || '';
   var acked = JSON.parse(localStorage.getItem('whAcked') || '{}');
   var soundOn = localStorage.getItem('whSound') !== 'off';
+  var CATS = [
+    {key:'dried', label:'Dried fruit', color:'#d6409f', re:/dried/i},
+    {key:'cups', label:'Cups & lids', color:'#3e8ef7', re:/\bcups?\b|lid|sleeve|straw|napkin|carrier/i},
+    {key:'milk', label:'Milk', color:'#e8e8e8', re:/milk|cream|creamer/i},
+    {key:'sauce', label:'Sauces & syrups', color:'#f08c2e', re:/sauce|syrup|puree|fruited/i},
+    {key:'powder', label:'Powders & tea', color:'#46c37b', re:/matcha|powder|chai|\btea\b|frappe|cocoa/i},
+    {key:'coffee', label:'Coffee', color:'#b07a45', re:/coffee|espresso|bean|blend/i}
+  ];
+  var OTHER = {key:'other', label:'Other', color:'#8b8d98'};
+  function drawLegend(){ var el = document.getElementById('legend'); if (el) el.innerHTML = CATS.concat([OTHER]).map(function(c){ return '<span><i style="background:' + c.color + '"></i>' + c.label + '</span>'; }).join(''); }
+  document.addEventListener('DOMContentLoaded', drawLegend); setTimeout(drawLegend, 0);
+  function cat(name){ for (var k=0;k<CATS.length;k++) if (CATS[k].re.test(name||'')) return CATS[k]; return OTHER; }
+  function catRank(name){ var c = cat(name); var i = CATS.indexOf(c); return i < 0 ? 99 : i; }
   var openOrders = [], doneOrders = [], pending = {}, reqSeq = 0, timer = null, alarmTimer = null, firstLoad = true;
   var audioCtx = null;
 
@@ -308,8 +329,8 @@
             (o.company ? '<div>' + esc(o.customer) + '</div>' : '') +
             '<div>' + esc(o.address) + '</div>' +
             (o.phone ? '<div>' + esc(o.phone) + '</div>' : '') + '</div>' +
-          '<div class="items">' + o.items.map(function(i){
-            return '<div class="item"><div class="qty">' + esc(i.qty) + '</div><div><div class="iname">' + esc(i.name) + '</div>' + (i.options ? '<div class="iopt">' + esc(i.options) + '</div>' : '') + '</div></div>';
+          '<div class="items">' + o.items.slice().sort(function(a,b){ return catRank(a.name) - catRank(b.name); }).map(function(i){
+            return '<div class="item" style="--cat:' + cat(i.name).color + '"><div class="qty">' + esc(i.qty) + '</div><div><div class="iname">' + esc(i.name) + '</div>' + (i.options ? '<div class="iopt">' + esc(i.options) + '</div>' : '') + (i.ordered && i.ordered !== i.qty ? '<div class="iord">' + esc(i.qty) + ' left of ' + esc(i.ordered) + ' ordered</div>' : '') + '</div></div>';
           }).join('') + '</div>' +
           (o.note ? '<div class="note"><b>Note:</b> ' + esc(o.note) + '</div>' : '') +
           '<div class="foot"><span>' + units + ' units &middot; ' + o.items.length + ' lines</span><b>' + esc(o.total) + '</b></div>' +
