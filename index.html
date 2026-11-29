@@ -153,7 +153,7 @@ input.f,select.f,textarea.f{width:100%;font:700 19px Inter,sans-serif;padding:14
 @media (max-width:1100px){ #days{grid-template-columns:repeat(4,minmax(0,1fr))} }
 @media (max-width:759px){
   #top{padding:12px 14px}
-  .brand .name{font-size:19px;letter-spacing:.14em}
+  .brand .name{font-size:17px;letter-spacing:.12em;white-space:nowrap}
   .brand .sub{font-size:11px}
   #chip{font-size:13px;padding:8px 12px;max-width:42vw}
   #chip .dot{width:9px;height:9px}
@@ -447,7 +447,15 @@ input.f,select.f,textarea.f{width:100%;font:700 19px Inter,sans-serif;padding:14
       else if (p.length > 1) problem = p.length + ' ORDERS HAVE PROBLEMS';
     }
     $('chip').className = problem ? 'bad' : 'good';
-    $('chipText').textContent = problem || 'ALL GOOD';
+    var small = window.innerWidth < 760;
+    var short = problem;
+    if (small && problem) {
+      if (/^OFFLINE/.test(problem)) short = 'OFFLINE';
+      else if (/^SOUND OFF/.test(problem)) short = 'SOUND OFF';
+      else if (/^PROBLEM · (#\d+)/.test(problem)) short = 'PROBLEM ' + /#\d+/.exec(problem)[0];
+      else if (/ORDERS HAVE PROBLEMS/.test(problem)) short = problem.split(' ')[0] + ' PROBLEMS';
+    }
+    $('chipText').textContent = short || 'ALL GOOD';
     $('chip').title = problem || 'All good';
   }
   setInterval(updateChip, 5000);
