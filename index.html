@@ -537,7 +537,7 @@ input.f,select.f,textarea.f{width:100%;font:700 19px Inter,sans-serif;padding:14
         '<div class="biz">' + esc(o.company || o.customer) + '</div>' +
         '<div class="meta"><span class="pill">' + esc(o.delivery) + '</span>' +
           (o.payType ? '<span class="pill ' + (unpaid ? 'unpaid' : 'pay') + '">' + esc(o.payType) + '</span>' : '') +
-          '<span class="pill pay">' + units + ' ITEMS</span></div>' +
+          '<span class="pill pay">' + units + (units === 1 ? ' ITEM' : ' ITEMS') + '</span></div>' +
         '<div class="items">' + o.items.map(function(i){
           var u = unitOf(i);
           return '<div class="it"><div class="q" style="--cat:' + catColor(i.name) + '">' + esc(i.qty) + '</div><div><div class="n">' + esc(cleanName(i.name)) + '</div>' + (u ? '<div class="u">' + esc(u) + '</div>' : '') + '</div></div>';
