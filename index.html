@@ -507,6 +507,7 @@ input.f,select.f,textarea.f{width:100%;font:700 19px Inter,sans-serif;padding:14
     if (i.options) parts.push(i.options);
     return parts.join(' · ');
   }
+  function cleanName(n){ var c = String(n||'').replace(/\s*\((\d+(?:\.\d+)?\s?(?:pcs|pc|pk|pack|ct|count|lbs|lb|kg|g|oz|ml|l))\)\s*/i, ' ').trim(); return c || n; }
   var CATS = [
     {c:'#d6409f', re:/dried/i}, {c:'#3e8ef7', re:/\bcups?\b|lid|sleeve|straw|napkin|carrier/i},
     {c:'#9aa4b2', re:/milk|cream/i}, {c:'#f08c2e', re:/sauce|syrup|puree|fruited/i},
@@ -539,7 +540,7 @@ input.f,select.f,textarea.f{width:100%;font:700 19px Inter,sans-serif;padding:14
           '<span class="pill pay">' + units + ' ITEMS</span></div>' +
         '<div class="items">' + o.items.map(function(i){
           var u = unitOf(i);
-          return '<div class="it"><div class="q" style="--cat:' + catColor(i.name) + '">' + esc(i.qty) + '</div><div><div class="n">' + esc(i.name) + '</div>' + (u ? '<div class="u">' + esc(u) + '</div>' : '') + '</div></div>';
+          return '<div class="it"><div class="q" style="--cat:' + catColor(i.name) + '">' + esc(i.qty) + '</div><div><div class="n">' + esc(cleanName(i.name)) + '</div>' + (u ? '<div class="u">' + esc(u) + '</div>' : '') + '</div></div>';
         }).join('') + '</div>' +
         (o.note ? '<div class="note"><b>NOTE:</b> ' + esc(o.note) + '</div>' : '') +
         (o.problem ? '<div class="probBox"><b>PROBLEM:</b> ' + esc(o.problem) + '</div>' : '') +
